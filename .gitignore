@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local computer settings (contains the path to the Android SDK)
+local.properties
+
+# Build results and signing keys must never be committed
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Operating system files
+.DS_Store
+Thumbs.db
