@@ -1,7 +1,5 @@
 # Weather Trip Planner
 
-GitHub repository: https://github.com/mDN0703/WeatherPlanner
-
 An Android app that shows the weather in the cities you plan to visit. It works offline, updates the forecast every morning and is written in Kotlin with Jetpack Compose.
 
 University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
@@ -49,7 +47,7 @@ Compose screen  ->  ViewModel  ->  WeatherRepository  ->  Retrofit (Open-Meteo)
 
 The screen never shows data directly from the internet. New weather is first saved in Room, and then Room tells the screen about the change. This is why saved weather works without internet.
 
-More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), [EXAM_PREPARATION.md](EXAM_PREPARATION.md).
+More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md).
 
 ```
 app/src/main/java/com/example/weathertripplanner/
@@ -148,100 +146,13 @@ To see the worker without waiting for the morning, open **Settings > Update now*
 
 ## Team
 
+There are three people in the team, so we divided the fourth role (Architecture / QA) between us.
+
 | Participant | Role | Responsible for |
 | --- | --- | --- |
-| 1. ____________ | UI | Compose screens, Material 3 components, navigation, loading and error states. `ui/`, `res/`, `MainActivity.kt` |
-| 2. ____________ | Network | Retrofit, Open-Meteo API, DTO models, API errors. `data/remote/`, `data/mapper/` |
-| 3. ____________ | Database | Room, entities, DAO, offline-first caching. `data/local/` |
-| 4. ____________ | Architecture / QA | Repository, StateFlow, WorkManager, tests, integration. `data/repository/`, `data/settings/`, `viewmodel/`, `worker/`, `di/`, `app/src/test/` |
-
-## Git: how to make separate commits
-
-Every participant makes their own commits, from their own computer and with their own name, after they have read, checked and understood their part. Replace the text in `<...>`.
-
-First, once on every computer:
-
-```bash
-git config --global user.name "<Your Name>"
-git config --global user.email "<your email on GitHub>"
-```
-
-**Participant 4** creates the repository and the base of the project:
-
-```bash
-cd WeatherTripPlanner
-git init -b main
-git add .gitignore settings.gradle.kts build.gradle.kts gradle.properties gradle gradlew gradlew.bat app/build.gradle.kts
-git update-index --chmod=+x gradlew
-git commit -m "Set up Gradle project"
-git add app/src/main/java/com/example/weathertripplanner/domain
-git commit -m "Add domain models"
-git remote add origin <address of your repository>
-git push -u origin main
-```
-
-The others clone the repository (`git clone <address>`), copy their files into it and commit. Before every push run `git pull --rebase`.
-
-**Participant 3:**
-
-```bash
-git add app/src/main/java/com/example/weathertripplanner/data/local
-git commit -m "Add Room database, entities and DAO"
-git add app/src/test/java/com/example/weathertripplanner/data/WeatherDaoTest.kt
-git commit -m "Add DAO tests"
-git pull --rebase && git push
-```
-
-**Participant 2:**
-
-```bash
-git add app/src/main/java/com/example/weathertripplanner/data/remote
-git commit -m "Add Open-Meteo API client, DTO and error handling"
-git add app/src/main/java/com/example/weathertripplanner/data/mapper
-git commit -m "Add mapping from DTO to domain and database models"
-git add app/src/test/java/com/example/weathertripplanner/data/WeatherMapperTest.kt app/src/test/resources
-git commit -m "Add mapper tests"
-git pull --rebase && git push
-```
-
-**Participant 4:**
-
-```bash
-git add app/src/main/java/com/example/weathertripplanner/data/repository app/src/main/java/com/example/weathertripplanner/data/settings
-git commit -m "Add offline-first repository and settings"
-git add app/src/main/java/com/example/weathertripplanner/worker app/src/main/java/com/example/weathertripplanner/di app/src/main/java/com/example/weathertripplanner/WeatherTripPlannerApp.kt
-git commit -m "Add morning update with WorkManager"
-git add app/src/main/java/com/example/weathertripplanner/viewmodel
-git commit -m "Add ViewModels with StateFlow"
-git add app/src/test
-git commit -m "Add repository, ViewModel and worker tests"
-git pull --rebase && git push
-```
-
-**Participant 1:**
-
-```bash
-git add app/src/main/res app/src/main/AndroidManifest.xml
-git commit -m "Add resources and weather icons"
-git add app/src/main/java/com/example/weathertripplanner/ui/theme app/src/main/java/com/example/weathertripplanner/ui/components
-git commit -m "Add theme and reusable components"
-git add app/src/main/java/com/example/weathertripplanner/ui/screens
-git commit -m "Add Home, Search, Details and Settings screens"
-git add app/src/main/java/com/example/weathertripplanner/ui/navigation app/src/main/java/com/example/weathertripplanner/MainActivity.kt
-git commit -m "Connect screens with navigation"
-git pull --rebase && git push
-```
-
-**Participant 4**, at the end:
-
-```bash
-git add README.md EXAM_PREPARATION.md docs .github
-git commit -m "Add documentation and automatic build"
-git status        # must say "nothing to commit"
-git pull --rebase && git push
-```
-
-The project can be built only after all parts are in the repository. The first build creates `app/schemas/`, a description of the database tables. Commit it too.
+| 1. ____________ | UI and screen states | Compose screens, navigation, ViewModel, StateFlow. `ui/`, `res/`, `viewmodel/`, `MainActivity.kt` |
+| 2. ____________ | Network and background work | Retrofit, DTO, API errors, repository, WorkManager. `data/remote/`, `data/mapper/`, `data/repository/`, `worker/`, `di/` |
+| 3. ____________ | Database, logic, QA | Room, DAO, DataStore, domain models, test integration, automatic build. `data/local/`, `data/settings/`, `domain/`, `.github/` |
 
 ## Use of AI tools
 
@@ -249,8 +160,8 @@ The project can be built only after all parts are in the repository. The first b
 | --- | --- |
 | Which AI tool was used? | Claude (Anthropic). Other tools: ____________ |
 | What did it help with? | It generated the first version of the whole project from the assignment text: Kotlin code, Gradle files, icons, tests, README and EXAM_PREPARATION.md |
-| Which parts did the students review? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
-| Which parts did the students change, and why? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
+| Which parts did the students review? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ |
+| Which parts did the students change, and why? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ |
 | How did the students check that the code works? | ____________ |
 
 The students are responsible for this code. Every participant must understand their part and be able to explain it without help.
