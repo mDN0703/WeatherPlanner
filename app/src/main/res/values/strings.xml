@@ -1,109 +1,180 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Қолданбаның барлық мәтіні осы файлда, қазақ тілінде. -->
 <resources>
-    <string name="app_name">Weather Trip Planner</string>
-
-    <!-- Buttons -->
-    <string name="action_add">Add</string>
-    <string name="action_add_city">Add city</string>
-    <string name="action_remove">Remove</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_retry">Try again</string>
-    <string name="action_refresh">Refresh</string>
-    <string name="action_back">Back</string>
-    <string name="action_settings">Settings</string>
-    <string name="action_clear_search">Clear search</string>
-    <string name="action_remove_city">Remove %1$s</string>
-    <string name="action_add_named_city">Add %1$s</string>
-    <string name="action_update_now">Update now</string>
-
-    <!-- Home screen -->
-    <string name="home_empty_title">Where are you going?</string>
-    <string name="home_empty_message">Add a city to see its weather and a 7-day forecast.</string>
-    <string name="home_loading">Opening your cities…</string>
-    <string name="card_loading">Loading the forecast…</string>
-    <string name="card_no_forecast">No saved forecast yet</string>
-    <string name="high_low">H: %1$s  L: %2$s</string>
-
-    <!-- Remove dialog -->
-    <string name="remove_title">Remove %1$s?</string>
-    <string name="remove_message">The saved forecast for this city will be deleted from your phone.</string>
-
-    <!-- Add city screen -->
-    <string name="search_title">Add city</string>
-    <string name="search_hint">City or country</string>
-    <string name="search_empty_title">No city found</string>
-    <string name="search_empty_message">Check the spelling or try another name.</string>
-
-    <!-- Details screen -->
-    <string name="details_loading">Loading the forecast…</string>
-    <string name="details_feels_like">Feels like %1$s</string>
-    <string name="details_humidity">Humidity</string>
-    <string name="details_wind">Wind</string>
-    <string name="details_precipitation">Precipitation</string>
-    <string name="details_forecast_title">7-day forecast</string>
-    <string name="details_updated">Updated %1$s</string>
-    <string name="value_percent">%1$d%%</string>
-    <string name="value_speed">%1$d km/h</string>
-    <string name="value_precipitation">%1$s mm</string>
-    <string name="value_unknown">–</string>
-    <string name="day_today">Today</string>
-    <string name="cd_precipitation_probability">Chance of precipitation</string>
-    <string name="cd_wind_speed">Wind speed</string>
-
-    <!-- Offline message -->
-    <string name="offline_title">You are offline</string>
-    <string name="update_failed_title">The weather was not updated</string>
-    <string name="offline_saved_at">Showing the forecast saved on %1$s.</string>
-    <string name="offline_saved">Showing saved forecasts. Pull down to try again.</string>
-
-    <!-- Errors -->
-    <string name="error_no_internet_title">No internet connection</string>
-    <string name="error_no_internet_message">Check Wi-Fi or mobile data and try again.</string>
-    <string name="error_timeout_title">This is taking too long</string>
-    <string name="error_timeout_message">The weather service did not answer in time. Please try again.</string>
-    <string name="error_server_title">The weather service is not available</string>
-    <string name="error_server_message">The problem is not on your phone. Please try again later.</string>
-    <string name="error_invalid_data_title">The forecast could not be read</string>
-    <string name="error_invalid_data_message">The weather service sent an incomplete answer. Please try again later.</string>
-    <string name="error_city_not_saved_title">This city is not in your list</string>
-    <string name="error_city_not_saved_message">Go back and add it again to see its weather.</string>
-    <string name="error_unknown_title">Something went wrong</string>
-    <string name="error_unknown_message">Please try again.</string>
-
-    <!-- Settings screen -->
-    <string name="settings_title">Settings</string>
-    <string name="settings_temperature_title">Temperature unit</string>
-    <string name="settings_celsius">Celsius, °C</string>
-    <string name="settings_fahrenheit">Fahrenheit, °F</string>
-    <string name="settings_background_title">Morning update</string>
-    <string name="settings_background_message">The app updates all saved cities about once a day, around 07:00, when the phone is online. Android chooses the exact time to save battery.</string>
-    <string name="settings_next_update">Next planned update</string>
-    <string name="settings_last_update">Last background update</string>
-    <string name="settings_update_running">Updating now…</string>
-    <string name="settings_update_waiting">Waiting for internet…</string>
-    <string name="settings_update_when_online">When the phone is online</string>
-    <string name="settings_not_planned">Not planned yet</string>
-    <string name="settings_never">Not yet</string>
-    <string name="settings_about_title">About the app</string>
-    <string name="settings_version">Version</string>
-    <string name="settings_about_message">A university project made with Kotlin and Jetpack Compose.</string>
-    <string name="open_meteo_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
-    <string name="open_meteo_url" translatable="false">https://open-meteo.com/</string>
-
-    <!-- Weather conditions -->
-    <string name="condition_clear">Clear sky</string>
-    <string name="condition_mainly_clear">Mainly clear</string>
-    <string name="condition_partly_cloudy">Partly cloudy</string>
-    <string name="condition_overcast">Overcast</string>
-    <string name="condition_fog">Fog</string>
-    <string name="condition_drizzle">Drizzle</string>
-    <string name="condition_freezing_drizzle">Freezing drizzle</string>
-    <string name="condition_rain">Rain</string>
-    <string name="condition_freezing_rain">Freezing rain</string>
-    <string name="condition_snow">Snow</string>
-    <string name="condition_rain_showers">Rain showers</string>
-    <string name="condition_snow_showers">Snow showers</string>
-    <string name="condition_thunderstorm">Thunderstorm</string>
-    <string name="condition_thunderstorm_hail">Thunderstorm with hail</string>
-    <string name="condition_unknown">Unknown weather</string>
+  <string name="app_name">Сапар ауа райы</string>
+  <!-- Төменгі мәзір -->
+  <string name="tab_cities">Қалалар</string>
+  <string name="tab_trips">Сапарлар</string>
+  <string name="tab_settings">Баптаулар</string>
+  <!-- Батырмалар -->
+  <string name="action_add">Қосу</string>
+  <string name="action_add_city">Қала қосу</string>
+  <string name="action_add_named_city">%1$s қаласын қосу</string>
+  <string name="action_remove_city">%1$s қаласын жою</string>
+  <string name="action_delete">Жою</string>
+  <string name="action_cancel">Бас тарту</string>
+  <string name="action_save">Сақтау</string>
+  <string name="action_done">Дайын</string>
+  <string name="action_edit">Өңдеу</string>
+  <string name="action_retry">Қайталап көру</string>
+  <string name="action_refresh">Жаңарту</string>
+  <string name="action_clear_search">Іздеуді тазалау</string>
+  <string name="action_plan_trip">Осы қалаға сапар жоспарлау</string>
+  <string name="action_update_now">Қазір жаңарту</string>
+  <!-- Қалалар экраны -->
+  <string name="home_empty_title">Қайда барасыз?</string>
+  <string name="home_globe_caption">Саусақпен айналдырып көріңіз</string>
+  <string name="home_empty_message">Қала қосыңыз, сонда оның ауа райы мен 7 күндік болжамын көресіз.</string>
+  <string name="home_loading">Қалаларыңыз ашылып жатыр…</string>
+  <string name="card_loading">Болжам жүктеліп жатыр…</string>
+  <string name="card_no_forecast">Сақталған болжам әлі жоқ</string>
+  <string name="max_min">%1$s / %2$s</string>
+  <string name="remove_city_title">%1$s қаласын жою керек пе?</string>
+  <string name="remove_city_message">Бұл қаланың сақталған болжамы мен сапарлары да телефоннан жойылады.</string>
+  <!-- Қала қосу экраны -->
+  <string name="search_title">Қала қосу</string>
+  <string name="search_hint">Қала немесе ел</string>
+  <string name="search_section_suggested">Ұсынылатын қалалар</string>
+  <string name="search_section_results">Нәтижелер</string>
+  <string name="search_saved">Қосылған</string>
+  <string name="search_loading">Іздеп жатырмыз…</string>
+  <string name="search_footer">Қалаларды Open-Meteo сервисі іздейді. Кез келген елдің қаласын қосуға болады.</string>
+  <string name="search_failed">Интернеттен іздеу мүмкін болмады. Қазір тек дайын қалалар көрсетіліп тұр.</string>
+  <string name="search_empty_title">Қала табылмады</string>
+  <string name="search_empty_message">Жазылуын тексеріңіз немесе басқа атауын теріп көріңіз.</string>
+  <!-- Қаланың ауа райы -->
+  <string name="details_loading">Болжам жүктеліп жатыр…</string>
+  <string name="details_summary">Сезілетіні %1$s</string>
+  <string name="details_max_min">Жоғ. %1$s · Төм. %2$s</string>
+  <string name="details_hourly_title">Келесі 24 сағат</string>
+  <string name="details_forecast_title">7 күндік болжам</string>
+  <string name="details_now_title">Қазір</string>
+  <string name="details_now">Қазір</string>
+  <string name="details_feels_like">Сезілетіні</string>
+  <string name="details_humidity">Ылғалдылық</string>
+  <string name="details_wind">Жел</string>
+  <string name="details_precipitation">Жауын-шашын</string>
+  <string name="details_updated">Жаңартылды: %1$s</string>
+  <string name="value_percent">%1$d%%</string>
+  <string name="value_speed">%1$d м/с</string>
+  <string name="value_precipitation">%1$s мм</string>
+  <string name="value_unknown">–</string>
+  <string name="day_today">Бүгін</string>
+  <string name="cd_globe">Айналып тұрған Жер шары, сақталған қалалар нүктемен белгіленген</string>
+  <string name="cd_precipitation_probability">Жауын-шашын ықтималдығы</string>
+  <string name="cd_wind_speed">Жел жылдамдығы</string>
+  <string name="cd_min_temperature">Ең төмен температура %1$s</string>
+  <string name="cd_max_temperature">Ең жоғары температура %1$s</string>
+  <!-- Сапарлар -->
+  <string name="trips_loading">Сапарларыңыз ашылып жатыр…</string>
+  <string name="trips_empty_title">Сапар әлі жоқ</string>
+  <string name="trips_empty_message">Сапар жоспарлаңыз. Қолданба ең жақсы күнді таңдап, сөмкеге не салу керегін айтады.</string>
+  <string name="trip_add">Сапар қосу</string>
+  <string name="trip_status_tomorrow">Ертең</string>
+  <string name="trip_status_days_left">%1$d күн қалды</string>
+  <string name="trip_status_ongoing">Қазір</string>
+  <string name="trip_status_finished">Аяқталды</string>
+  <string name="trip_best_day_short">Ең жақсы күн: %1$s</string>
+  <string name="trip_forecast_from">Болжам шығатын күн: %1$s</string>
+  <string name="trip_no_forecast">Сапар күндеріне сақталған болжам жоқ</string>
+  <string name="trip_best_day">Ең жақсы күн</string>
+  <string name="trip_packing_title">Сөмкеге не салу керек</string>
+  <string name="trip_packing_empty">Ауа райы жайлы, ерекше зат қажет емес</string>
+  <string name="trip_days_title">Сапар күндері</string>
+  <string name="trip_days_footer">Күннің бағасы температураға, жауын-шашынға және желге қарап есептеледі. Болжам 7 күнге ғана беріледі.</string>
+  <string name="trip_note_title">Жазба</string>
+  <string name="trip_delete">Сапарды жою</string>
+  <string name="trip_delete_title">Сапарды жою керек пе?</string>
+  <string name="trip_delete_message">%1$s, %2$s. Қаланың өзі тізімде қалады.</string>
+  <string name="rating_good">Қолайлы</string>
+  <string name="rating_fair">Орташа</string>
+  <string name="rating_poor">Қолайсыз</string>
+  <!-- Жаңа сапар -->
+  <string name="trip_edit_title">Жаңа сапар</string>
+  <string name="trip_edit_city">Қайда</string>
+  <string name="trip_edit_dates_title">Қашан</string>
+  <string name="trip_edit_dates">Күндер</string>
+  <string name="trip_edit_dates_empty">Таңдаңыз</string>
+  <string name="trip_edit_dates_dialog">Сапар күндерін таңдаңыз</string>
+  <string name="trip_edit_note_hint">Мысалы: музейге билет алу</string>
+  <string name="trip_edit_no_cities">Алдымен қала қосыңыз, содан кейін сапар жоспарлай аласыз.</string>
+  <!-- Сөмкеге салатын заттар -->
+  <string name="packing_warm_jacket">Жылы күрте</string>
+  <string name="packing_warm_jacket_reason">Температура нөлден төмен түседі</string>
+  <string name="packing_light_jacket">Жеңіл күрте</string>
+  <string name="packing_light_jacket_reason">Таңертең және кешке салқын</string>
+  <string name="packing_hat">Бас киім мен қолғап</string>
+  <string name="packing_hat_reason">Аяз −5° немесе одан да суық</string>
+  <string name="packing_umbrella">Қолшатыр</string>
+  <string name="packing_umbrella_reason">Жаңбыр жаууы мүмкін</string>
+  <string name="packing_shoes">Су өткізбейтін аяқ киім</string>
+  <string name="packing_shoes_reason">Қар жауады</string>
+  <string name="packing_windbreaker">Желден қорғайтын күртеше</string>
+  <string name="packing_windbreaker_reason">Қатты жел болады</string>
+  <string name="packing_sunglasses">Күннен қорғайтын көзілдірік</string>
+  <string name="packing_sunglasses_reason">Ашық күндер болады</string>
+  <string name="packing_water">Су құйылған бөтелке</string>
+  <string name="packing_water_reason">Күн ыстық болады</string>
+  <!-- Офлайн хабарлама -->
+  <string name="offline_title">Интернет жоқ</string>
+  <string name="update_failed_title">Ауа райы жаңармады</string>
+  <string name="offline_saved_at">Сақталған болжам көрсетіліп тұр: %1$s.</string>
+  <string name="offline_saved">Сақталған болжам көрсетіліп тұр. Қайталау үшін төмен тартыңыз.</string>
+  <!-- Қателер -->
+  <string name="error_no_internet_title">Интернет байланысы жоқ</string>
+  <string name="error_no_internet_message">Wi-Fi немесе мобильді интернетті тексеріп, қайталап көріңіз.</string>
+  <string name="error_timeout_title">Жауап тым ұзақ күттірді</string>
+  <string name="error_timeout_message">Ауа райы сервисі уақытында жауап бермеді. Қайталап көріңіз.</string>
+  <string name="error_server_title">Ауа райы сервисі жұмыс істемей тұр</string>
+  <string name="error_server_message">Мәселе сіздің телефоныңызда емес. Кейінірек қайталап көріңіз.</string>
+  <string name="error_invalid_data_title">Болжамды оқу мүмкін болмады</string>
+  <string name="error_invalid_data_message">Ауа райы сервисі толық емес жауап жіберді. Кейінірек қайталап көріңіз.</string>
+  <string name="error_city_not_saved_title">Бұл қала тізіміңізде жоқ</string>
+  <string name="error_city_not_saved_message">Артқа қайтып, ауа райын көру үшін оны қайта қосыңыз.</string>
+  <string name="error_unknown_title">Бірдеңе дұрыс болмады</string>
+  <string name="error_unknown_message">Қайталап көріңіз.</string>
+  <!-- Баптаулар -->
+  <string name="settings_temperature_title">Температура бірлігі</string>
+  <string name="settings_celsius">Цельсий, °C</string>
+  <string name="settings_fahrenheit">Фаренгейт, °F</string>
+  <string name="settings_background_title">Таңғы жаңарту</string>
+  <string name="settings_background_message">Қолданба барлық қаланы күніне бір рет, шамамен 07:00-де, интернет болғанда жаңартады. Батареяны үнемдеу үшін дәл уақытты Android таңдайды.</string>
+  <string name="settings_next_update">Келесі жаңарту</string>
+  <string name="settings_last_update">Соңғы жаңарту</string>
+  <string name="settings_update_running">Жаңартылып жатыр…</string>
+  <string name="settings_update_waiting">Интернетті күтіп тұр…</string>
+  <string name="settings_update_when_online">Интернет пайда болғанда</string>
+  <string name="settings_not_planned">Жоспарланбаған</string>
+  <string name="settings_never">Әлі болған жоқ</string>
+  <string name="settings_about_title">Қолданба туралы</string>
+  <string name="settings_version">%1$s нұсқасы</string>
+  <string name="settings_about_message">Университет жобасы. Kotlin және Jetpack Compose көмегімен жасалған.</string>
+  <string name="open_meteo_attribution">Ауа райы деректері: Open-Meteo.com (CC BY 4.0)</string>
+  <string name="open_meteo_url" translatable="false">https://open-meteo.com/</string>
+  <string name="nasa_credits">Жер картасы: NASA Earth Observatory (Blue Marble, Earth\'s City Lights). Ғарыштан түсірілген фотолар: Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Бұл – оқу жобасы, NASA-ның ресми қолданбасы емес.</string>
+  <string name="nasa_attribution">Фотолар: NASA, eol.jsc.nasa.gov</string>
+  <string name="nasa_url" translatable="false">https://eol.jsc.nasa.gov/</string>
+  <!-- Ауа райы түрлері -->
+  <string name="condition_clear">Ашық аспан</string>
+  <string name="condition_mainly_clear">Негізінен ашық</string>
+  <string name="condition_partly_cloudy">Ішінара бұлтты</string>
+  <string name="condition_overcast">Бұлтты</string>
+  <string name="condition_fog">Тұман</string>
+  <string name="condition_drizzle">Сіркіреме жаңбыр</string>
+  <string name="condition_freezing_drizzle">Мұзды сіркіреме</string>
+  <string name="condition_rain">Жаңбыр</string>
+  <string name="condition_freezing_rain">Мұзды жаңбыр</string>
+  <string name="condition_snow">Қар</string>
+  <string name="condition_rain_showers">Өткінші жаңбыр</string>
+  <string name="condition_snow_showers">Өткінші қар</string>
+  <string name="condition_thunderstorm">Найзағай</string>
+  <string name="condition_thunderstorm_hail">Бұршақты найзағай</string>
+  <string name="condition_unknown">Белгісіз ауа райы</string>
+  <string name="action_remove">Remove</string>
+  <string name="action_back">Back</string>
+  <string name="action_settings">Settings</string>
+  <string name="high_low">H: %1$s  L: %2$s</string>
+  <string name="remove_title">Remove %1$s?</string>
+  <string name="remove_message">The saved forecast for this city will be deleted from your phone.</string>
+  <string name="settings_title">Settings</string>
 </resources>

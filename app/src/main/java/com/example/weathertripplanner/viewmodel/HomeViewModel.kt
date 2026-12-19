@@ -15,18 +15,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Everything that the Home screen can show. */
+/** Басты экран көрсете алатын барлық күй. */
 sealed interface HomeUiState {
-    /** The database is not read yet. */
+    /** Дерекқор әлі оқылған жоқ. */
     data object Loading : HomeUiState
 
-    /** The user has no saved cities. */
+    /** Пайдаланушы әлі қала сақтамаған. */
     data object Empty : HomeUiState
 
-    /** Cities are shown and the last update worked. */
+    /** Қалалар көрсетілді, соңғы жаңарту сәтті болды. */
     data class Success(val cities: List<CityWeather>) : HomeUiState
 
-    /** Saved weather is shown, because the last update failed. */
+    /** Соңғы жаңарту сәтсіз болды, сондықтан сақталған ауа райы көрсетіледі. */
     data class Offline(val cities: List<CityWeather>, val reason: WeatherError) : HomeUiState
 }
 
@@ -39,7 +39,7 @@ class HomeViewModel(private val weatherRepository: WeatherRepository) : ViewMode
         createHomeState(cities, errors)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), HomeUiState.Loading)
 
-    /** Several updates can run at the same time, so we count them. */
+    /** Бірнеше жаңарту қатар жүруі мүмкін, сондықтан оларды санаймыз. */
     private val activeUpdates = MutableStateFlow(0)
 
     val isRefreshing: StateFlow<Boolean> = activeUpdates
@@ -52,7 +52,7 @@ class HomeViewModel(private val weatherRepository: WeatherRepository) : ViewMode
         updateNewCities()
     }
 
-    /** The user pulled the list down or pressed the refresh button. */
+    /** Пайдаланушы тізімді төмен тартты немесе жаңарту батырмасын басты. */
     fun refresh() {
         if (activeUpdates.value > 0) return
         viewModelScope.launch { updateCities(savedCityIds) }
@@ -63,9 +63,9 @@ class HomeViewModel(private val weatherRepository: WeatherRepository) : ViewMode
     }
 
     /**
-     * Watches the list of saved cities and downloads weather for every city that appears in it.
-     * When the app starts, all saved cities are "new", so all of them are updated.
-     * When the user adds a city on another screen, only that city is updated.
+     * Сақталған қалалар тізімін бақылап, жаңадан пайда болған әр қаланың ауа райын жүктейді.
+     * Қолданба ашылғанда барлық қала «жаңа», сондықтан бәрі жаңарады.
+     * Пайдаланушы басқа экранда қала қосса, тек сол қала жаңарады.
      */
     private fun updateNewCities() {
         viewModelScope.launch {
@@ -104,7 +104,7 @@ private fun createHomeState(
 }
 
 /**
- * How long (in milliseconds) a Flow keeps working after the screen disappears.
- * 5 seconds is enough for a screen rotation, so the data is not loaded again.
+ * Экран жабылғаннан кейін Flow қанша миллисекунд жұмыс істей береді.
+ * Экранды бұруға 5 секунд жеткілікті, сондықтан дерек қайта жүктелмейді.
  */
 internal const val STOP_TIMEOUT = 5_000L

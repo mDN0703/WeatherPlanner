@@ -8,6 +8,7 @@ import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.data.repository.CitySearchRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.settings.SettingsRepository
+import com.example.weathertripplanner.ui.earth.EarthMap
 import com.example.weathertripplanner.worker.WorkManagerScheduler
 
 /**
@@ -20,6 +21,7 @@ class AppContainer(private val context: Context) {
 
     private val database by lazy { WeatherDatabase.create(context) }
     private val httpClient by lazy { RetrofitClient.createHttpClient(enableLogging = BuildConfig.DEBUG) }
+    val earthMap by lazy { EarthMap(context.resources) }
 
     val weatherRepository: WeatherRepository by lazy {
         WeatherRepository(

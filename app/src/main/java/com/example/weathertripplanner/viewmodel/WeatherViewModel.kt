@@ -14,18 +14,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Everything that the weather details screen can show. */
+/** Қаланың ауа райы экраны көрсете алатын барлық күй. */
 sealed interface WeatherUiState {
-    /** There is no saved weather yet and the download is running. */
+    /** Сақталған ауа райы әлі жоқ, жүктеу жүріп жатыр. */
     data object Loading : WeatherUiState
 
-    /** Fresh weather. */
+    /** Жаңа ауа райы. */
     data class Success(val weather: CityWeather) : WeatherUiState
 
-    /** The last update failed, so the user sees the weather saved earlier. */
+    /** Соңғы жаңарту сәтсіз болды, пайдаланушы бұрын сақталған ауа райын көреді. */
     data class Offline(val weather: CityWeather, val reason: WeatherError) : WeatherUiState
 
-    /** The update failed and there is nothing saved to show. */
+    /** Жаңарту сәтсіз болды және көрсететін сақталған ештеңе жоқ. */
     data class Error(val reason: WeatherError) : WeatherUiState
 }
 
@@ -34,13 +34,13 @@ class WeatherViewModel(
     private val weatherRepository: WeatherRepository,
 ) : ViewModel() {
 
-    /** Comes from the navigation route "details/{cityId}". */
+    /** "details/{cityId}" навигация мекенжайынан келеді. */
     private val cityId: String = checkNotNull(savedStateHandle[CITY_ID_KEY])
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-    /** The state is calculated again when Room, the error or the loading flag changes. */
+    /** Room, қате немесе жүктеу белгісі өзгерсе, күй қайта есептеледі. */
     val uiState: StateFlow<WeatherUiState> = combine(
         weatherRepository.observeCityWeather(cityId),
         weatherRepository.refreshErrors,
@@ -50,7 +50,7 @@ class WeatherViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), WeatherUiState.Loading)
 
     init {
-        // Saved weather is shown immediately, and at the same time we download new weather.
+        // Сақталған ауа райы бірден көрсетіледі, сол уақытта жаңасын жүктейміз.
         refresh()
     }
 

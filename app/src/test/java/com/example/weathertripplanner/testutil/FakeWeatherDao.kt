@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.update
  */
 class FakeWeatherDao : WeatherDao {
 
-    private val rows = MutableStateFlow<List<CityWithWeather>>(emptyList())
+    val rows = MutableStateFlow<List<CityWithWeather>>(emptyList())
 
     override fun observeCitiesWithWeather(): Flow<List<CityWithWeather>> = rows
 

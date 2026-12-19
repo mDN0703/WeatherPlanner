@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** A spinner with a short text in the center of the screen. */
+/** Экранның ортасындағы айналып тұрған белгі және қысқа мәтін. */
 @Composable
 fun LoadingView(text: String, modifier: Modifier = Modifier) {
     Column(

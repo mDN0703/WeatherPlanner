@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/** Басты экранның күйлері: Loading, Empty, Success, Offline. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 

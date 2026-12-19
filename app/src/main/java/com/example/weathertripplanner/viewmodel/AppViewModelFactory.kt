@@ -8,17 +8,37 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.weathertripplanner.WeatherTripPlannerApp
 import com.example.weathertripplanner.di.AppContainer
 
-/** Tells Android how to create our ViewModels, because they need objects from AppContainer. */
+/** ViewModel-дерге AppContainer объектілері керек, сондықтан Android-қа оларды қалай жасауды айтамыз. */
 val AppViewModelFactory = viewModelFactory {
     initializer {
         HomeViewModel(weatherRepository = container().weatherRepository)
     }
     initializer {
-        CitySearchViewModel(weatherRepository = container().weatherRepository)
+        CitySearchViewModel(
+            weatherRepository = container().weatherRepository,
+            citySearchRepository = container().citySearchRepository,
+        )
     }
     initializer {
         WeatherViewModel(
             savedStateHandle = createSavedStateHandle(),
+            weatherRepository = container().weatherRepository,
+        )
+    }
+    initializer {
+        TripsViewModel(tripRepository = container().tripRepository)
+    }
+    initializer {
+        TripEditViewModel(
+            savedStateHandle = createSavedStateHandle(),
+            weatherRepository = container().weatherRepository,
+            tripRepository = container().tripRepository,
+        )
+    }
+    initializer {
+        TripDetailsViewModel(
+            savedStateHandle = createSavedStateHandle(),
+            tripRepository = container().tripRepository,
             weatherRepository = container().weatherRepository,
         )
     }

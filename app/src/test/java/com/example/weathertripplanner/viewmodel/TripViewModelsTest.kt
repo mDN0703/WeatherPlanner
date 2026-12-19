@@ -1,0 +1,188 @@
+package com.example.weathertripplanner.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import com.example.weathertripplanner.data.repository.TripRepository
+import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.domain.logic.PackingItem
+import com.example.weathertripplanner.domain.model.TripStatus
+import com.example.weathertripplanner.domain.model.WeatherError
+import com.example.weathertripplanner.testutil.FakeTripDao
+import com.example.weathertripplanner.testutil.FakeWeatherApi
+import com.example.weathertripplanner.testutil.FakeWeatherDao
+import com.example.weathertripplanner.testutil.MainDispatcherRule
+import com.example.weathertripplanner.testutil.TestData
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** Сапарларға қатысты үш экранның ViewModel-дерін тексереді. «Бүгін» – 2026 жылғы 10 қаңтар. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class TripViewModelsTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val almaty = TestData.almaty
+    private val api = FakeWeatherApi { TestData.forecastDto() }
+    private val weatherDao = FakeWeatherDao()
+    private val weatherRepository = WeatherRepository(
+        api = api,
+        dao = weatherDao,
+        ioDispatcher = mainDispatcherRule.dispatcher,
+    )
+    private val tripRepository = TripRepository(
+        dao = FakeTripDao(weatherDao),
+        ioDispatcher = mainDispatcherRule.dispatcher,
+    )
+    private val today = Clock.fixed(Instant.parse("2026-01-10T06:00:00Z"), ZoneOffset.UTC)
+
+    /** Экран ашық тұрғандай күйді тыңдайды. */
+    private fun TestScope.collect(state: StateFlow<*>) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { state.collect {} }
+    }
+
+    private suspend fun addTrip(start: String, end: String): Long =
+        tripRepository.addTrip(almaty.id, LocalDate.parse(start), LocalDate.parse(end), "")
+
+    private fun TestScope.openTrip(tripId: Long): TripDetailsViewModel {
+        val viewModel = TripDetailsViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(TripDetailsViewModel.TRIP_ID_KEY to tripId)),
+            tripRepository = tripRepository,
+            weatherRepository = weatherRepository,
+        )
+        collect(viewModel.uiState)
+        return viewModel
+    }
+
+    private fun createEditViewModel(cityId: String? = null) = TripEditViewModel(
+        savedStateHandle = SavedStateHandle(mapOf(TripEditViewModel.CITY_ID_KEY to cityId)),
+        weatherRepository = weatherRepository,
+        tripRepository = tripRepository,
+    )
+
+    @Test
+    fun `list is Loading first and Empty when there are no trips`() = runTest {
+        val viewModel = TripsViewModel(tripRepository, today)
+        assertEquals(TripsUiState.Loading, viewModel.uiState.value)
+
+        collect(viewModel.uiState)
+        advanceUntilIdle()
+
+        assertEquals(TripsUiState.Empty, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `list shows status and best day, finished trips are at the end`() = runTest {
+        weatherRepository.addCity(almaty)
+        weatherRepository.refreshCity(almaty.id)
+        val finished = addTrip("2026-01-01", "2026-01-02")
+        val soon = addTrip("2026-01-12", "2026-01-13")
+        val later = addTrip("2026-03-01", "2026-03-05")
+        val viewModel = TripsViewModel(tripRepository, today)
+        collect(viewModel.uiState)
+        advanceUntilIdle()
+
+        val trips = (viewModel.uiState.value as TripsUiState.Success).trips
+
+        assertEquals(listOf(soon, later, finished), trips.map { it.trip.id })
+        assertEquals(TripStatus.Upcoming(daysLeft = 2), trips[0].status)
+        // 13 қаңтар 12 қаңтардан сәл жылырақ, екеуі де ашық.
+        assertEquals(LocalDate.of(2026, 1, 13), trips[0].bestDay?.date)
+        assertNull(trips[1].bestDay)
+        assertEquals(TripStatus.Finished, trips[2].status)
+    }
+
+    @Test
+    fun `new trip can be saved only with a city and dates`() = runTest {
+        weatherRepository.addCity(almaty)
+        weatherRepository.addCity(TestData.tokyo)
+        val viewModel = createEditViewModel()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.canSave)
+
+        viewModel.selectCity(TestData.tokyo.id)
+        assertFalse(viewModel.uiState.value.canSave)
+
+        viewModel.setDates(LocalDate.of(2026, 1, 12), LocalDate.of(2026, 1, 14))
+        viewModel.setNote("  Музей  ")
+        assertTrue(viewModel.uiState.value.canSave)
+
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.isSaved)
+        val trip = tripRepository.observeTrips().first().single()
+        assertEquals(TestData.tokyo, trip.destination.city)
+        assertEquals(LocalDate.of(2026, 1, 12), trip.startDate)
+        assertEquals("Музей", trip.note)
+    }
+
+    @Test
+    fun `city is selected when the screen is opened from its weather`() = runTest {
+        weatherRepository.addCity(almaty)
+        weatherRepository.addCity(TestData.tokyo)
+
+        val viewModel = createEditViewModel(cityId = TestData.tokyo.id)
+        advanceUntilIdle()
+
+        assertEquals(TestData.tokyo.id, viewModel.uiState.value.selectedCityId)
+    }
+
+    @Test
+    fun `trip details load the weather and prepare advice`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-01-10", "2026-01-11"))
+        assertEquals(TripDetailsUiState.Loading, viewModel.uiState.value)
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as TripDetailsUiState.Success
+        assertEquals(1, api.requestCount)
+        assertEquals(2, state.days.size)
+        assertEquals(LocalDate.of(2026, 1, 11), state.bestDay?.date)
+        assertTrue(PackingItem.WARM_JACKET in state.packingList)
+        assertNull(state.offlineReason)
+    }
+
+    @Test
+    fun `trip details keep saved weather when there is no internet`() = runTest {
+        weatherRepository.addCity(almaty)
+        weatherRepository.refreshCity(almaty.id)
+        api.answer = { throw IOException() }
+
+        val viewModel = openTrip(addTrip("2026-01-10", "2026-01-11"))
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as TripDetailsUiState.Success
+        assertEquals(WeatherError.NO_INTERNET, state.offlineReason)
+        assertEquals(2, state.days.size)
+    }
+
+    @Test
+    fun `deleted trip becomes NotFound`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-01-10", "2026-01-11"))
+        advanceUntilIdle()
+
+        viewModel.removeTrip()
+        advanceUntilIdle()
+
+        assertEquals(TripDetailsUiState.NotFound, viewModel.uiState.value)
+    }
+}

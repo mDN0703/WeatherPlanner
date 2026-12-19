@@ -1,6 +1,7 @@
 package com.example.weathertripplanner.testutil
 
 import com.example.weathertripplanner.data.remote.ForecastResponseDto
+import com.example.weathertripplanner.data.remote.GeocodingResponseDto
 import com.example.weathertripplanner.domain.model.City
 import com.example.weathertripplanner.domain.model.PredefinedCities
 import com.google.gson.Gson
@@ -14,6 +15,9 @@ object TestData {
     fun citiesJson(): String =
         checkNotNull(javaClass.classLoader?.getResourceAsStream("cities.json"))
             .bufferedReader().use { it.readText() }
+
+    fun citiesDto(): GeocodingResponseDto =
+        Gson().fromJson(citiesJson(), GeocodingResponseDto::class.java)
 
     fun forecastJson(): String =
         checkNotNull(javaClass.classLoader?.getResourceAsStream("forecast.json"))

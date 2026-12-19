@@ -22,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/** Қаланың ауа райы экранының күйлері: Loading, Success, Error, Offline. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WeatherViewModelTest {
 
@@ -36,7 +37,7 @@ class WeatherViewModelTest {
         ioDispatcher = mainDispatcherRule.dispatcher,
     )
 
-    /** Creates the ViewModel and "opens the screen": uiState works only while somebody collects it. */
+    /** ViewModel жасап, «экранды ашады»: uiState біреу оны тыңдап тұрғанда ғана жұмыс істейді. */
     private fun TestScope.openScreen(cityId: String = almaty.id): WeatherViewModel {
         val viewModel = WeatherViewModel(
             savedStateHandle = SavedStateHandle(mapOf(WeatherViewModel.CITY_ID_KEY to cityId)),
@@ -99,7 +100,7 @@ class WeatherViewModelTest {
     fun `shows saved weather immediately while new weather is loading`() = runTest {
         repository.addCity(almaty)
         repository.refreshCity(almaty.id)
-        api.answer = { CompletableDeferred<Nothing>().await() } // Never answers.
+        api.answer = { CompletableDeferred<Nothing>().await() } // Ешқашан жауап бермейді.
 
         val viewModel = openScreen()
         advanceUntilIdle()

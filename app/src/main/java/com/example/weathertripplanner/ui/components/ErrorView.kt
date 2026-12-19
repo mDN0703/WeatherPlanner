@@ -1,11 +1,9 @@
 package com.example.weathertripplanner.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,18 +23,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.weathertripplanner.R
-import com.example.weathertripplanner.domain.model.WeatherCondition
 import com.example.weathertripplanner.domain.model.WeatherError
+import com.example.weathertripplanner.ui.format.messageRes
+import com.example.weathertripplanner.ui.format.titleRes
+import com.example.weathertripplanner.ui.theme.GlassStrong
+import com.example.weathertripplanner.ui.theme.statusColors
 
-/** A full-screen message with an icon and an optional button. Used for errors and empty lists. */
+/** Бүкіл экранға хабарлама: сурет, мәтін және қажет болса батырма. Қателер мен бос тізімдерге. */
 @Composable
 fun MessageView(
-    @DrawableRes iconRes: Int,
+    @DrawableRes photoRes: Int,
     title: String,
     message: String,
     modifier: Modifier = Modifier,
@@ -49,49 +51,55 @@ fun MessageView(
             .verticalScroll(rememberScrollState())
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = 8.dp)
-                .size(112.dp)
-                .clip(CircleShape)
-                .background(WeatherCondition.CLEAR.skyBrush),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-            )
-        }
+        Porthole(photoRes, modifier = Modifier.padding(bottom = 14.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 360.dp),
+            modifier = Modifier.widthIn(max = 340.dp),
         )
         if (buttonText != null) {
-            Button(onClick = onButtonClick, modifier = Modifier.padding(top = 12.dp)) {
+            Button(
+                onClick = onButtonClick,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.padding(top = 12.dp),
+            ) {
                 Text(buttonText)
             }
         }
     }
 }
 
-/** Shown when the weather could not be loaded and there is nothing saved. */
+/** Ғарыш кемесінің дөңгелек терезесі (иллюминатор), сыртында NASA фотосы көрінеді. */
+@Composable
+private fun Porthole(@DrawableRes photoRes: Int, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(photoRes),
+        contentDescription = null,
+        modifier = modifier
+            .size(200.dp)
+            .border(width = 8.dp, color = GlassStrong, shape = CircleShape)
+            .padding(8.dp)
+            .clip(CircleShape),
+        contentScale = ContentScale.Crop,
+    )
+}
+
+/** Ауа райын жүктеу мүмкін болмаса және сақталған ештеңе болмаса көрсетіледі. */
 @Composable
 fun ErrorView(error: WeatherError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    // "Try again" cannot help if the city was removed from the list.
+    // Қала тізімнен жойылған болса, «Қайталап көру» көмектеспейді.
     val canRetry = error != WeatherError.CITY_NOT_SAVED
     MessageView(
-        iconRes = R.drawable.ic_weather_unknown,
+        photoRes = R.drawable.sky_clouds,
         title = stringResource(error.titleRes),
         message = stringResource(error.messageRes),
         buttonText = if (canRetry) stringResource(R.string.action_retry) else null,
@@ -100,7 +108,7 @@ fun ErrorView(error: WeatherError, onRetry: () -> Unit, modifier: Modifier = Mod
     )
 }
 
-/** The small offline indicator. It is shown above the weather that was saved earlier. */
+/** Шағын офлайн белгісі. Бұрын сақталған ауа райының үстінде тұрады. */
 @Composable
 fun OfflineBanner(reason: WeatherError, message: String, modifier: Modifier = Modifier) {
     val titleRes = if (reason == WeatherError.NO_INTERNET) {
@@ -108,11 +116,12 @@ fun OfflineBanner(reason: WeatherError, message: String, modifier: Modifier = Mo
     } else {
         R.string.update_failed_title
     }
+    val colors = MaterialTheme.statusColors.fair
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        color = colors.container,
+        contentColor = colors.content,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -134,25 +143,3 @@ fun OfflineBanner(reason: WeatherError, message: String, modifier: Modifier = Mo
         }
     }
 }
-
-@get:StringRes
-private val WeatherError.titleRes: Int
-    get() = when (this) {
-        WeatherError.NO_INTERNET -> R.string.error_no_internet_title
-        WeatherError.TIMEOUT -> R.string.error_timeout_title
-        WeatherError.SERVER -> R.string.error_server_title
-        WeatherError.INVALID_DATA -> R.string.error_invalid_data_title
-        WeatherError.CITY_NOT_SAVED -> R.string.error_city_not_saved_title
-        WeatherError.UNKNOWN -> R.string.error_unknown_title
-    }
-
-@get:StringRes
-private val WeatherError.messageRes: Int
-    get() = when (this) {
-        WeatherError.NO_INTERNET -> R.string.error_no_internet_message
-        WeatherError.TIMEOUT -> R.string.error_timeout_message
-        WeatherError.SERVER -> R.string.error_server_message
-        WeatherError.INVALID_DATA -> R.string.error_invalid_data_message
-        WeatherError.CITY_NOT_SAVED -> R.string.error_city_not_saved_message
-        WeatherError.UNKNOWN -> R.string.error_unknown_message
-    }
