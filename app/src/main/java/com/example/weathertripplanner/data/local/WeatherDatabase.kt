@@ -4,24 +4,34 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** The local database of the app. It is a file on the phone, so it works without internet. */
 @Database(
-    entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class],
-    version = 1,
+    entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class, TripEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class WeatherDatabase : RoomDatabase() {
 
     abstract fun weatherDao(): WeatherDao
+    abstract fun tripDao(): TripDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `trips` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `city_id` TEXT NOT NULL, `start_date` TEXT NOT NULL, `end_date` TEXT NOT NULL, `note` TEXT NOT NULL, FOREIGN KEY(`city_id`) REFERENCES `cities`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_trips_city_id` ON `trips` (`city_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_trips_start_date` ON `trips` (`start_date`)")
+            }
+        }
         /** Called only once, from AppContainer, so the app has exactly one database object. */
         fun create(context: Context): WeatherDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 WeatherDatabase::class.java,
                 "weather_trip_planner.db",
-            ).build()
+            ).addMigrations(MIGRATION_1_2).build()
     }
 }

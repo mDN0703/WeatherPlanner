@@ -1,0 +1,8 @@
+{
+  "results": [
+    { "id": 1526384, "name": "Алматы", "latitude": 43.25, "longitude": 76.91667, "country_code": "KZ", "country": "Казахстан", "admin1": "Алматы" },
+    { "id": 1514588, "name": "Алмалык", "latitude": 40.84472, "longitude": 69.59833, "country_code": "UZ", "country": "Узбекистан", "admin1": "Ташкентская область" },
+    { "id": 7, "name": "Без координат", "country_code": "UZ", "country": "Узбекистан" }
+  ],
+  "generationtime_ms": 0.5
+}
