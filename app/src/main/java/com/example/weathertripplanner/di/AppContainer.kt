@@ -5,6 +5,8 @@ import com.example.weathertripplanner.BuildConfig
 import com.example.weathertripplanner.data.local.WeatherDatabase
 import com.example.weathertripplanner.data.remote.RetrofitClient
 import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.data.repository.CitySearchRepository
+import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.settings.SettingsRepository
 import com.example.weathertripplanner.worker.WorkManagerScheduler
 
@@ -16,12 +18,19 @@ import com.example.weathertripplanner.worker.WorkManagerScheduler
  */
 class AppContainer(private val context: Context) {
 
+    private val database by lazy { WeatherDatabase.create(context) }
+    private val httpClient by lazy { RetrofitClient.createHttpClient(enableLogging = BuildConfig.DEBUG) }
+
     val weatherRepository: WeatherRepository by lazy {
-        val httpClient = RetrofitClient.createHttpClient(enableLogging = BuildConfig.DEBUG)
         WeatherRepository(
             api = RetrofitClient.createWeatherApi(httpClient),
-            dao = WeatherDatabase.create(context).weatherDao(),
+            dao = database.weatherDao(),
         )
+    }
+
+    val tripRepository by lazy { TripRepository(database.tripDao()) }
+    val citySearchRepository by lazy {
+        CitySearchRepository(RetrofitClient.createGeocodingApi(httpClient))
     }
 
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(context) }

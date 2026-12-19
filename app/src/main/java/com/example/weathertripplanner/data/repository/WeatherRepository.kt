@@ -6,6 +6,7 @@ import com.example.weathertripplanner.data.mapper.toCurrentEntity
 import com.example.weathertripplanner.data.mapper.toDailyEntities
 import com.example.weathertripplanner.data.mapper.toEntity
 import com.example.weathertripplanner.data.mapper.toForecast
+import com.example.weathertripplanner.data.mapper.toHourlyEntities
 import com.example.weathertripplanner.data.remote.WeatherApi
 import com.example.weathertripplanner.data.remote.toWeatherError
 import com.example.weathertripplanner.domain.model.City
@@ -27,20 +28,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-/** The result of one attempt to download new weather. */
+/** Жаңа ауа райын жүктеуге бір әрекеттің нәтижесі. */
 sealed interface RefreshResult {
     data object Success : RefreshResult
     data class Failure(val error: WeatherError) : RefreshResult
 }
 
 /**
- * The single place where the app gets its data from.
+ * Қолданба қалалар мен ауа райын осы жерден ғана алады.
  *
- * Offline-first rule:
- *  - the UI reads weather ONLY from Room (the observe... functions);
- *  - the internet is used ONLY to put new weather into Room (the refresh... functions).
+ * Offline-first ережесі:
+ *  - UI ауа райын ТЕК Room-нан оқиды (observe... функциялары);
+ *  - интернет ТЕК Room-ға жаңа ауа райын жазу үшін керек (refresh... функциялары).
  *
- * When Room changes, Flow tells the UI about it automatically.
+ * Room өзгергенде, Flow бұл туралы UI-ға өзі хабарлайды.
  */
 class WeatherRepository(
     private val api: WeatherApi,
@@ -52,43 +53,43 @@ class WeatherRepository(
     private val _refreshErrors = MutableStateFlow<Map<String, WeatherError>>(emptyMap())
 
     /**
-     * Cities whose LAST update failed, and the reason. The key is a city id.
-     * All screens use this to decide if they must show the "offline" message.
+     * СОҢҒЫ жаңартуы сәтсіз болған қалалар және оның себебі. Кілті – қаланың id-і.
+     * Экрандар офлайн хабарламаны көрсету керек пе, соны осыдан біледі.
      */
     val refreshErrors: StateFlow<Map<String, WeatherError>> = _refreshErrors.asStateFlow()
 
-    // ---------- Reading from the database ----------
+    // ---------- Дерекқордан оқу ----------
 
     fun observeSavedCities(): Flow<List<CityWeather>> =
         dao.observeCitiesWithWeather()
             .map { rows -> rows.map { it.toCityWeather() } }
             .flowOn(ioDispatcher)
 
-    /** Sends null if the city is not saved. */
+    /** Қала сақталмаған болса, null жібереді. */
     fun observeCityWeather(cityId: String): Flow<CityWeather?> =
         dao.observeCityWithWeather(cityId)
             .map { row -> row?.toCityWeather() }
             .flowOn(ioDispatcher)
 
-    // ---------- Changing the list of cities ----------
+    // ---------- Қалалар тізімін өзгерту ----------
 
     suspend fun addCity(city: City) = withContext(ioDispatcher) {
         dao.insertCity(city.toEntity(addedAt = clock.instant()))
     }
 
-    /** Deletes the city. Its forecast is deleted by the database (CASCADE). */
+    /** Қаланы жояды. Оның болжамы мен сапарларын дерекқор өзі жояды (CASCADE). */
     suspend fun removeCity(cityId: String) = withContext(ioDispatcher) {
         dao.deleteCity(cityId)
     }
 
-    // ---------- Downloading new weather ----------
+    // ---------- Жаңа ауа райын жүктеу ----------
 
-    /** Downloads the weather of one saved city. A problem is returned as [RefreshResult.Failure]. */
+    /** Сақталған бір қаланың ауа райын жүктейді. Қате болса, [RefreshResult.Failure] қайтарады. */
     suspend fun refreshCity(cityId: String): RefreshResult = withContext(ioDispatcher) {
         val result = try {
             downloadAndSave(cityId)
         } catch (e: CancellationException) {
-            // The user closed the screen. This is not an error, coroutines need this exception.
+            // Пайдаланушы экранды жапты. Бұл қате емес, корутинаға бұл exception керек.
             throw e
         } catch (e: Exception) {
             RefreshResult.Failure(e.toWeatherError())
@@ -97,7 +98,7 @@ class WeatherRepository(
         result
     }
 
-    /** Downloads the weather of several cities at the same time. The key of the map is a city id. */
+    /** Бірнеше қаланың ауа райын бір уақытта жүктейді. Нәтиженің кілті – қаланың id-і. */
     suspend fun refreshCities(cityIds: Collection<String>): Map<String, RefreshResult> =
         coroutineScope {
             cityIds
@@ -106,7 +107,7 @@ class WeatherRepository(
                 .toMap()
         }
 
-    /** Used by the background worker. */
+    /** Мұны фондық worker қолданады. */
     suspend fun refreshAllCities(): Map<String, RefreshResult> {
         val cityIds = withContext(ioDispatcher) { dao.getCities().map { it.id } }
         return refreshCities(cityIds)
@@ -119,6 +120,7 @@ class WeatherRepository(
         val forecast = api.getForecast(city.latitude, city.longitude).toForecast()
         val saved = dao.replaceWeather(
             current = forecast.toCurrentEntity(cityId, updatedAt = clock.instant()),
+            hours = forecast.toHourlyEntities(cityId),
             days = forecast.toDailyEntities(cityId),
         )
         return if (saved) {

@@ -2,15 +2,18 @@ package com.example.weathertripplanner.domain.model
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /*
- * Domain models: the data that the app works with.
- * They know nothing about Retrofit, Room or Compose.
- * Temperatures are always in Celsius here. The UI converts them if the user prefers Fahrenheit.
+ * Домендік модельдер – қолданба жұмыс істейтін деректер.
+ * Олар Retrofit, Room және Compose туралы ештеңе білмейді.
+ * Мұнда температура әрқашан Цельсиймен, жел км/сағ өлшемімен сақталады.
+ * Экранға шығарар кезде оларды UI түрлендіреді.
  */
 
-/** Weather at this moment. */
+/** Дәл қазіргі ауа райы. */
 data class CurrentWeather(
     val temperatureC: Double,
     val apparentTemperatureC: Double,
@@ -20,32 +23,59 @@ data class CurrentWeather(
     val condition: WeatherCondition,
 )
 
-/** Forecast for one day. */
+/** Бір сағаттың болжамы. [time] – қаланың жергілікті уақыты. */
+data class HourlyForecast(
+    val time: LocalDateTime,
+    val temperatureC: Double,
+    val condition: WeatherCondition,
+    val precipitationProbabilityPercent: Int?,
+    val isDay: Boolean,
+)
+
+/** Бір күннің болжамы. */
 data class DailyForecast(
     val date: LocalDate,
     val minTemperatureC: Double,
     val maxTemperatureC: Double,
     val condition: WeatherCondition,
-    /** Null when Open-Meteo does not know the probability for this day. */
+    /** Open-Meteo бұл күннің ықтималдығын білмесе, null болады. */
     val precipitationProbabilityPercent: Int?,
     val windSpeedKmh: Double,
 )
 
-/** One complete answer from the weather service. */
+/** Ауа райы сервисінің бір толық жауабы. */
 data class Forecast(
     val timeZone: ZoneId,
     val current: CurrentWeather,
+    val hourly: List<HourlyForecast>,
     val daily: List<DailyForecast>,
-)
+) {
+    /** «Бүгін» – телефондағы емес, осы қаладағы бүгінгі күн. Токиода ертеңгі күн басталып кетуі мүмкін. */
+    fun today(now: Instant = Instant.now()): LocalDate = now.atZone(timeZone).toLocalDate()
 
-/** A saved city together with its saved forecast. [forecast] is null until the first download. */
+    /** Бүгінгі күннің болжамы. Сақталған болжам ескі болса, null қайтарады. */
+    fun todayForecast(now: Instant = Instant.now()): DailyForecast? =
+        daily.find { it.date == today(now) }
+
+    /** Қазіргі сағаттан бастап келесі [count] сағат. Өтіп кеткен сағаттар көрсетілмейді. */
+    fun nextHours(now: Instant = Instant.now(), count: Int = 24): List<HourlyForecast> {
+        val currentHour = now.atZone(timeZone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS)
+        return hourly.filter { it.time >= currentHour }.take(count)
+    }
+
+    /** Қалада қазір күндіз бе? Сағаттық болжам болмаса, күндіз деп есептейміз. */
+    fun isDayNow(now: Instant = Instant.now()): Boolean =
+        nextHours(now, count = 1).firstOrNull()?.isDay ?: true
+}
+
+/** Сақталған қала және оның сақталған болжамы. Бірінші жүктеуге дейін [forecast] null болады. */
 data class CityWeather(
     val city: City,
     val forecast: Forecast?,
     val updatedAt: Instant?,
 )
 
-/** Simple weather types. Every type has its own text and icon in the UI. */
+/** Ауа райының қарапайым түрлері. Әр түрдің өз мәтіні мен иконкасы бар. */
 enum class WeatherCondition {
     CLEAR,
     MAINLY_CLEAR,
@@ -63,10 +93,22 @@ enum class WeatherCondition {
     THUNDERSTORM_WITH_HAIL,
     UNKNOWN;
 
+    val isSunny: Boolean get() = this == CLEAR || this == MAINLY_CLEAR
+
+    val isRainy: Boolean
+        get() = this in setOf(
+            DRIZZLE, FREEZING_DRIZZLE, RAIN, FREEZING_RAIN, RAIN_SHOWERS,
+            THUNDERSTORM, THUNDERSTORM_WITH_HAIL,
+        )
+
+    val isSnowy: Boolean get() = this == SNOW || this == SNOW_SHOWERS
+
+    val isStormy: Boolean get() = this == THUNDERSTORM || this == THUNDERSTORM_WITH_HAIL
+
     companion object {
         /**
-         * Converts a WMO weather code (a number used by Open-Meteo) into a [WeatherCondition].
-         * The full table is in docs/API.md.
+         * WMO ауа райы кодын (Open-Meteo жіберетін сан) [WeatherCondition] мәніне айналдырады.
+         * Толық кесте docs/API.md файлында.
          */
         fun fromCode(code: Int): WeatherCondition = when (code) {
             0 -> CLEAR
@@ -92,14 +134,14 @@ enum class TemperatureUnit {
     CELSIUS,
     FAHRENHEIT;
 
-    /** Converts a Celsius value into this unit. */
+    /** Цельсий мәнін осы бірлікке айналдырады. */
     fun fromCelsius(celsius: Double): Double = when (this) {
         CELSIUS -> celsius
         FAHRENHEIT -> celsius * 9 / 5 + 32
     }
 }
 
-/** Why a weather update did not work. The UI turns each reason into a friendly message. */
+/** Жаңарту неге сәтсіз болды. UI әр себепті түсінікті хабарламаға айналдырады. */
 enum class WeatherError {
     NO_INTERNET,
     TIMEOUT,

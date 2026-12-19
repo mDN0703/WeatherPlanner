@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** The local database of the app. It is a file on the phone, so it works without internet. */
 @Database(
-    entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class, TripEntity::class],
-    version = 2,
+    entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class, TripEntity::class, HourlyWeatherEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class WeatherDatabase : RoomDatabase() {
@@ -19,6 +19,12 @@ abstract class WeatherDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
     companion object {
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cities ADD COLUMN region TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS hourly_weather (city_id TEXT NOT NULL, time TEXT NOT NULL, temperature REAL NOT NULL, weather_condition TEXT NOT NULL, precipitation_probability INTEGER, is_day INTEGER NOT NULL, PRIMARY KEY(city_id, time), FOREIGN KEY(city_id) REFERENCES cities(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            }
+        }
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `trips` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `city_id` TEXT NOT NULL, `start_date` TEXT NOT NULL, `end_date` TEXT NOT NULL, `note` TEXT NOT NULL, FOREIGN KEY(`city_id`) REFERENCES `cities`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
@@ -32,6 +38,6 @@ abstract class WeatherDatabase : RoomDatabase() {
                 context.applicationContext,
                 WeatherDatabase::class.java,
                 "weather_trip_planner.db",
-            ).addMigrations(MIGRATION_1_2).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

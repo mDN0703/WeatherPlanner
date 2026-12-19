@@ -49,6 +49,12 @@ interface WeatherDao {
     @Upsert
     suspend fun upsertDailyWeather(days: List<WeatherEntity>)
 
+    @Upsert
+    suspend fun upsertHourlyWeather(hours: List<HourlyWeatherEntity>)
+
+    @Query("DELETE FROM hourly_weather WHERE city_id = :cityId")
+    suspend fun deleteHourlyWeather(cityId: String)
+
     @Query("DELETE FROM daily_weather WHERE city_id = :cityId")
     suspend fun deleteDailyWeather(cityId: String)
 
@@ -64,9 +70,15 @@ interface WeatherDao {
      * @return true if the forecast was saved.
      */
     @Transaction
-    suspend fun replaceWeather(current: CurrentWeatherEntity, days: List<WeatherEntity>): Boolean {
+    suspend fun replaceWeather(
+        current: CurrentWeatherEntity,
+        days: List<WeatherEntity>,
+        hours: List<HourlyWeatherEntity> = emptyList(),
+    ): Boolean {
         if (getCity(current.cityId) == null) return false
         deleteDailyWeather(current.cityId)
+        deleteHourlyWeather(current.cityId)
+        upsertHourlyWeather(hours)
         upsertDailyWeather(days)
         upsertCurrentWeather(current)
         return true

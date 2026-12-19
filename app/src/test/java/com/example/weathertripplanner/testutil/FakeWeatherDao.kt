@@ -3,6 +3,7 @@ package com.example.weathertripplanner.testutil
 import com.example.weathertripplanner.data.local.CityEntity
 import com.example.weathertripplanner.data.local.CityWithWeather
 import com.example.weathertripplanner.data.local.CurrentWeatherEntity
+import com.example.weathertripplanner.data.local.HourlyWeatherEntity
 import com.example.weathertripplanner.data.local.WeatherDao
 import com.example.weathertripplanner.data.local.WeatherEntity
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +48,18 @@ class FakeWeatherDao : WeatherDao {
                 row.copy(daily = row.daily.filterNot { it.date == day.date } + day)
             }
         }
+    }
+
+    override suspend fun upsertHourlyWeather(hours: List<HourlyWeatherEntity>) {
+        hours.forEach { hour ->
+            change(hour.cityId) { row ->
+                row.copy(hourly = row.hourly.filterNot { it.time == hour.time } + hour)
+            }
+        }
+    }
+
+    override suspend fun deleteHourlyWeather(cityId: String) {
+        change(cityId) { it.copy(hourly = emptyList()) }
     }
 
     override suspend fun deleteDailyWeather(cityId: String) {

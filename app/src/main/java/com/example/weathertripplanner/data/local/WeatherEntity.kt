@@ -74,4 +74,27 @@ data class CityWithWeather(
     val current: CurrentWeatherEntity?,
     @Relation(parentColumn = "id", entityColumn = "city_id")
     val daily: List<WeatherEntity>,
+    @Relation(parentColumn = "id", entityColumn = "city_id")
+    val hourly: List<HourlyWeatherEntity> = emptyList(),
+)
+
+@Entity(
+    tableName = "hourly_weather",
+    primaryKeys = ["city_id", "time"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CityEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["city_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class HourlyWeatherEntity(
+    @ColumnInfo(name = "city_id") val cityId: String,
+    @ColumnInfo(name = "time") val time: String,
+    @ColumnInfo(name = "temperature") val temperature: Double,
+    @ColumnInfo(name = "weather_condition") val weatherCondition: WeatherCondition,
+    @ColumnInfo(name = "precipitation_probability") val precipitationProbability: Int?,
+    @ColumnInfo(name = "is_day") val isDay: Boolean,
 )

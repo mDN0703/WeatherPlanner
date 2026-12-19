@@ -15,6 +15,7 @@ class FakeWeatherApi(
         latitude: Double,
         longitude: Double,
         current: String,
+        hourly: String,
         daily: String,
         timezone: String,
         forecastDays: Int,

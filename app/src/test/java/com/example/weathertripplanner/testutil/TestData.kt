@@ -11,6 +11,10 @@ object TestData {
     val almaty: City = PredefinedCities.all.first { it.id == "almaty" }
     val tokyo: City = PredefinedCities.all.first { it.id == "tokyo" }
 
+    fun citiesJson(): String =
+        checkNotNull(javaClass.classLoader?.getResourceAsStream("cities.json"))
+            .bufferedReader().use { it.readText() }
+
     fun forecastJson(): String =
         checkNotNull(javaClass.classLoader?.getResourceAsStream("forecast.json"))
             .bufferedReader()

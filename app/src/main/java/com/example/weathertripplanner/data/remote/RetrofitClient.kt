@@ -6,15 +6,16 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-/** Creates the object that talks to Open-Meteo. */
+/** Open-Meteo-мен сөйлесетін объектілерді жасайды. */
 object RetrofitClient {
 
-    const val BASE_URL = "https://api.open-meteo.com/"
+    const val FORECAST_URL = "https://api.open-meteo.com/"
+    const val GEOCODING_URL = "https://geocoding-api.open-meteo.com/"
 
     private const val CONNECT_TIMEOUT_SECONDS = 10L
     private const val READ_TIMEOUT_SECONDS = 15L
 
-    /** @param enableLogging prints every request to Logcat. Used only in debug builds. */
+    /** @param enableLogging әр сұранысты Logcat-қа жазады. Тек debug нұсқасында қосылады. */
     fun createHttpClient(enableLogging: Boolean): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -28,12 +29,17 @@ object RetrofitClient {
         return builder.build()
     }
 
-    /** Tests pass the address of a local MockWebServer as [baseUrl]. */
-    fun createWeatherApi(client: OkHttpClient, baseUrl: String = BASE_URL): WeatherApi =
+    /** Тесттер [baseUrl] орнына жергілікті MockWebServer мекенжайын береді. */
+    fun createWeatherApi(client: OkHttpClient, baseUrl: String = FORECAST_URL): WeatherApi =
+        createRetrofit(client, baseUrl).create(WeatherApi::class.java)
+
+    fun createGeocodingApi(client: OkHttpClient, baseUrl: String = GEOCODING_URL): GeocodingApi =
+        createRetrofit(client, baseUrl).create(GeocodingApi::class.java)
+
+    private fun createRetrofit(client: OkHttpClient, baseUrl: String): Retrofit =
         Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(WeatherApi::class.java)
 }

@@ -3,15 +3,16 @@ package com.example.weathertripplanner.data.remote
 import com.google.gson.annotations.SerializedName
 
 /*
- * DTO = Data Transfer Object. These classes have the same shape as the JSON from Open-Meteo.
+ * DTO = Data Transfer Object. Бұл кластардың пішіні Open-Meteo жіберетін JSON-мен бірдей.
  *
- * Every field can be null, because we cannot trust data that comes from the internet.
- * WeatherMapper.kt checks the fields before the app uses them.
+ * Барлық өріс null бола алады, өйткені интернеттен келген дерекке сене беруге болмайды.
+ * Қолданба деректі пайдаланбас бұрын WeatherMapper.kt оны тексереді.
  */
 
 data class ForecastResponseDto(
     @SerializedName("timezone") val timezone: String?,
     @SerializedName("current") val current: CurrentWeatherDto?,
+    @SerializedName("hourly") val hourly: HourlyForecastDto?,
     @SerializedName("daily") val daily: DailyForecastDto?,
 )
 
@@ -24,7 +25,17 @@ data class CurrentWeatherDto(
     @SerializedName("wind_speed_10m") val windSpeed: Double?,
 )
 
-/** Open-Meteo sends one list per value. Index 0 is the first day, index 1 is the second day... */
+/** Open-Meteo әр мән үшін бөлек тізім жібереді. 0-индекс – бірінші сағат, 1-индекс – екінші... */
+data class HourlyForecastDto(
+    @SerializedName("time") val times: List<String?>?,
+    @SerializedName("temperature_2m") val temperatures: List<Double?>?,
+    @SerializedName("weather_code") val weatherCodes: List<Int?>?,
+    @SerializedName("precipitation_probability") val precipitationProbabilities: List<Double?>?,
+    /** 1 – күндіз, 0 – түн. */
+    @SerializedName("is_day") val isDay: List<Int?>?,
+)
+
+/** Мұнда да әр мән бөлек тізім: 0-индекс – бірінші күн. */
 data class DailyForecastDto(
     @SerializedName("time") val dates: List<String?>?,
     @SerializedName("weather_code") val weatherCodes: List<Int?>?,
