@@ -3,7 +3,9 @@ package com.example.weathertripplanner.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weathertripplanner.data.repository.OutfitRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.domain.logic.Outfit
 import com.example.weathertripplanner.domain.model.CityWeather
 import com.example.weathertripplanner.domain.model.WeatherError
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +34,7 @@ sealed interface WeatherUiState {
 class WeatherViewModel(
     savedStateHandle: SavedStateHandle,
     private val weatherRepository: WeatherRepository,
+    outfitRepository: OutfitRepository,
 ) : ViewModel() {
 
     /** "details/{cityId}" навигация мекенжайынан келеді. */
@@ -48,6 +51,10 @@ class WeatherViewModel(
     ) { weather, errors, isRefreshing ->
         createWeatherState(weather, errors[cityId], isRefreshing)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), WeatherUiState.Loading)
+
+    /** Қазір не киген дұрыс. Ауа райы әлі жүктелмесе, null. */
+    val outfit: StateFlow<Outfit?> = outfitRepository.observeOutfitNow(cityId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
     init {
         // Сақталған ауа райы бірден көрсетіледі, сол уақытта жаңасын жүктейміз.

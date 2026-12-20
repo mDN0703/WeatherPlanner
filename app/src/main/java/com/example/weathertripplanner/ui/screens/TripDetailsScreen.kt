@@ -33,6 +33,7 @@ import com.example.weathertripplanner.domain.model.Forecast
 import com.example.weathertripplanner.domain.model.TemperatureUnit
 import com.example.weathertripplanner.domain.model.Trip
 import com.example.weathertripplanner.ui.components.BackButton
+import com.example.weathertripplanner.ui.components.ClothesList
 import com.example.weathertripplanner.ui.components.ConfirmDeleteDialog
 import com.example.weathertripplanner.ui.components.DayRatingChip
 import com.example.weathertripplanner.ui.components.DayRow
@@ -153,6 +154,11 @@ private fun TripContent(
 
     if (state.bestDay != null) {
         BestDayCard(state.bestDay, temperatureUnit)
+        if (state.clothes.isNotEmpty()) {
+            GroupedSection(title = stringResource(R.string.trip_clothes_title)) {
+                ClothesList(items = state.clothes, modifier = Modifier.padding(14.dp))
+            }
+        }
         PackingSection(state.packingList)
         TripDaysSection(state.days, trip.destination.forecast)
     } else {

@@ -1,8 +1,12 @@
 package com.example.weathertripplanner.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.example.weathertripplanner.data.repository.OutfitRepository
+import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.domain.logic.ClothingItem
 import com.example.weathertripplanner.domain.model.WeatherError
+import com.example.weathertripplanner.testutil.FakeTripDao
 import com.example.weathertripplanner.testutil.FakeWeatherApi
 import com.example.weathertripplanner.testutil.FakeWeatherDao
 import com.example.weathertripplanner.testutil.MainDispatcherRule
@@ -18,6 +22,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,10 +36,15 @@ class WeatherViewModelTest {
 
     private val almaty = TestData.almaty
     private val api = FakeWeatherApi { TestData.forecastDto() }
+    private val weatherDao = FakeWeatherDao()
     private val repository = WeatherRepository(
         api = api,
-        dao = FakeWeatherDao(),
+        dao = weatherDao,
         ioDispatcher = mainDispatcherRule.dispatcher,
+    )
+    private val outfitRepository = OutfitRepository(
+        weatherRepository = repository,
+        tripRepository = TripRepository(FakeTripDao(weatherDao), mainDispatcherRule.dispatcher),
     )
 
     /** ViewModel жасап, «экранды ашады»: uiState біреу оны тыңдап тұрғанда ғана жұмыс істейді. */
@@ -42,9 +52,13 @@ class WeatherViewModelTest {
         val viewModel = WeatherViewModel(
             savedStateHandle = SavedStateHandle(mapOf(WeatherViewModel.CITY_ID_KEY to cityId)),
             weatherRepository = repository,
+            outfitRepository = outfitRepository,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
+        }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.outfit.collect {}
         }
         return viewModel
     }
@@ -122,6 +136,26 @@ class WeatherViewModelTest {
 
         assertTrue(viewModel.uiState.value is WeatherUiState.Success)
         assertEquals(2, api.requestCount)
+    }
+
+    @Test
+    fun `outfit appears together with the weather and stays offline`() = runTest {
+        repository.addCity(almaty)
+        api.answer = { throw IOException() }
+        val viewModel = openScreen()
+        advanceUntilIdle()
+        assertNull(viewModel.outfit.value)
+
+        api.answer = { TestData.forecastDto() }
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertTrue(ClothingItem.WINTER_BOOTS in viewModel.outfit.value!!.items)
+
+        api.answer = { throw IOException() }
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value is WeatherUiState.Offline)
+        assertTrue(ClothingItem.WINTER_BOOTS in viewModel.outfit.value!!.items)
     }
 
     @Test

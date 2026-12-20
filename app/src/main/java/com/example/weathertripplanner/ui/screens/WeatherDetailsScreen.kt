@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.weathertripplanner.R
+import com.example.weathertripplanner.domain.logic.Outfit
 import com.example.weathertripplanner.domain.model.CityWeather
 import com.example.weathertripplanner.domain.model.CurrentWeather
 import com.example.weathertripplanner.domain.model.DailyForecast
@@ -44,6 +45,7 @@ import com.example.weathertripplanner.ui.components.HourlyForecastRow
 import com.example.weathertripplanner.ui.components.InlineTopBar
 import com.example.weathertripplanner.ui.components.LoadingView
 import com.example.weathertripplanner.ui.components.OfflineBanner
+import com.example.weathertripplanner.ui.components.OutfitAdvice
 import com.example.weathertripplanner.ui.components.RowDivider
 import com.example.weathertripplanner.ui.components.SectionTitle
 import com.example.weathertripplanner.ui.components.SkyBackdrop
@@ -64,6 +66,7 @@ import java.time.LocalDate
 @Composable
 fun WeatherDetailsScreen(
     uiState: WeatherUiState,
+    outfit: Outfit?,
     isRefreshing: Boolean,
     temperatureUnit: TemperatureUnit,
     onRefresh: () -> Unit,
@@ -139,6 +142,7 @@ fun WeatherDetailsScreen(
                     WeatherContent(
                         weather = weather,
                         forecast = forecast,
+                        outfit = outfit,
                         offlineReason = (uiState as? WeatherUiState.Offline)?.reason,
                         temperatureUnit = temperatureUnit,
                         onPlanTripClick = onPlanTripClick,
@@ -154,6 +158,7 @@ fun WeatherDetailsScreen(
 private fun WeatherContent(
     weather: CityWeather,
     forecast: Forecast,
+    outfit: Outfit?,
     offlineReason: WeatherError?,
     temperatureUnit: TemperatureUnit,
     onPlanTripClick: () -> Unit,
@@ -201,6 +206,16 @@ private fun WeatherContent(
                 temperatureUnit = temperatureUnit,
                 modifier = itemModifier,
             )
+        }
+        if (outfit != null) {
+            item(key = "outfit") {
+                GroupedSection(
+                    title = stringResource(R.string.details_outfit_title),
+                    modifier = itemModifier,
+                ) {
+                    OutfitAdvice(outfit = outfit, modifier = Modifier.padding(14.dp))
+                }
+            }
         }
         item(key = "trip") {
             Button(

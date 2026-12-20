@@ -3,8 +3,11 @@ package com.example.weathertripplanner.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weathertripplanner.data.repository.OutfitRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.domain.logic.BodyPart
+import com.example.weathertripplanner.domain.logic.ClothingItem
 import com.example.weathertripplanner.domain.logic.DayRating
 import com.example.weathertripplanner.domain.logic.PackingItem
 import com.example.weathertripplanner.domain.logic.TripAdvisor
@@ -29,6 +32,8 @@ sealed interface TripDetailsUiState {
         /** Болжам әлі шықпаса, тізімдер бос, ал [bestDay] null болады. */
         val days: List<TripDay>,
         val bestDay: DailyForecast?,
+        /** Бастан аяққа дейінгі киім. Қосымша заттар [packingList] ішінде. */
+        val clothes: List<ClothingItem>,
         val packingList: List<PackingItem>,
         /** Соңғы жаңарту сәтсіз болса, оның себебі. */
         val offlineReason: WeatherError?,
@@ -42,6 +47,7 @@ class TripDetailsViewModel(
     savedStateHandle: SavedStateHandle,
     private val tripRepository: TripRepository,
     private val weatherRepository: WeatherRepository,
+    outfitRepository: OutfitRepository,
 ) : ViewModel() {
 
     private val tripId: Long = checkNotNull(savedStateHandle[TRIP_ID_KEY])
@@ -49,11 +55,12 @@ class TripDetailsViewModel(
     val uiState: StateFlow<TripDetailsUiState> = combine(
         tripRepository.observeTrip(tripId),
         weatherRepository.refreshErrors,
-    ) { trip, errors ->
+        outfitRepository.observeTripClothes(tripId),
+    ) { trip, errors, clothes ->
         if (trip == null) {
             TripDetailsUiState.NotFound
         } else {
-            createTripState(trip, errors[trip.destination.city.id])
+            createTripState(trip, clothes, errors[trip.destination.city.id])
         }
     }.stateIn(
         viewModelScope,
@@ -79,12 +86,18 @@ class TripDetailsViewModel(
     }
 }
 
-private fun createTripState(trip: Trip, error: WeatherError?): TripDetailsUiState.Success {
+private fun createTripState(
+    trip: Trip,
+    clothes: List<ClothingItem>,
+    error: WeatherError?,
+): TripDetailsUiState.Success {
     val days = trip.forecastDays()
     return TripDetailsUiState.Success(
         trip = trip,
         days = days.map { TripDay(it, TripAdvisor.rate(it)) },
         bestDay = TripAdvisor.bestDay(days),
+        // Қолшатыр сияқты заттар «Сөмкеге не салу керек» бөлімінде тұр, оларды екі рет көрсетпейміз.
+        clothes = clothes.filter { it.bodyPart != BodyPart.EXTRA },
         packingList = TripAdvisor.packingList(days),
         offlineReason = error,
     )

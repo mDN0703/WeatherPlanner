@@ -185,10 +185,12 @@ private fun AppNavHost(
             val viewModel: WeatherViewModel = viewModel(factory = AppViewModelFactory)
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+            val outfit by viewModel.outfit.collectAsStateWithLifecycle()
             val cityId = entry.arguments?.getString(WeatherViewModel.CITY_ID_KEY)
 
             WeatherDetailsScreen(
                 uiState = uiState,
+                outfit = outfit,
                 isRefreshing = isRefreshing,
                 temperatureUnit = temperatureUnit,
                 onRefresh = viewModel::refresh,

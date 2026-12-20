@@ -23,6 +23,7 @@ val AppViewModelFactory = viewModelFactory {
         WeatherViewModel(
             savedStateHandle = createSavedStateHandle(),
             weatherRepository = container().weatherRepository,
+            outfitRepository = container().outfitRepository,
         )
     }
     initializer {
@@ -40,6 +41,7 @@ val AppViewModelFactory = viewModelFactory {
             savedStateHandle = createSavedStateHandle(),
             tripRepository = container().tripRepository,
             weatherRepository = container().weatherRepository,
+            outfitRepository = container().outfitRepository,
         )
     }
     initializer {

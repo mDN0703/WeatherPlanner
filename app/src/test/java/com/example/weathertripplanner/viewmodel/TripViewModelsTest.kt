@@ -1,8 +1,10 @@
 package com.example.weathertripplanner.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.example.weathertripplanner.data.repository.OutfitRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
+import com.example.weathertripplanner.domain.logic.BodyPart
 import com.example.weathertripplanner.domain.logic.PackingItem
 import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.domain.model.TripStatus
@@ -66,6 +68,7 @@ class TripViewModelsTest {
             savedStateHandle = SavedStateHandle(mapOf(TripDetailsViewModel.TRIP_ID_KEY to tripId)),
             tripRepository = tripRepository,
             weatherRepository = weatherRepository,
+            outfitRepository = OutfitRepository(weatherRepository, tripRepository),
         )
         collect(viewModel.uiState)
         return viewModel
@@ -229,6 +232,27 @@ class TripViewModelsTest {
         assertEquals(LocalDate.of(2026, 1, 11), state.bestDay?.date)
         assertTrue(PackingItem.WARM_JACKET in state.packingList)
         assertNull(state.offlineReason)
+    }
+
+    @Test
+    fun `trip clothes cover the body and do not repeat the packing list`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-01-10", "2026-01-11"))
+        advanceUntilIdle()
+
+        val parts = (viewModel.uiState.value as TripDetailsUiState.Success).clothes.map { it.bodyPart }
+
+        assertTrue(parts.containsAll(listOf(BodyPart.TOP, BodyPart.BOTTOM, BodyPart.FEET)))
+        assertFalse(BodyPart.EXTRA in parts)
+    }
+
+    @Test
+    fun `distant trip has no clothes yet`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-03-01", "2026-03-05"))
+        advanceUntilIdle()
+
+        assertTrue((viewModel.uiState.value as TripDetailsUiState.Success).clothes.isEmpty())
     }
 
     @Test
