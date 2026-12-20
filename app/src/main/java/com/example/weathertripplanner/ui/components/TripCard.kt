@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.weathertripplanner.R
 import com.example.weathertripplanner.domain.model.Trip
+import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.domain.model.TripStatus
 import com.example.weathertripplanner.domain.model.WeatherCondition
 import com.example.weathertripplanner.ui.format.formatDateRange
@@ -25,7 +26,13 @@ import com.example.weathertripplanner.viewmodel.TripItem
 
 /** Сапарлар тізіміндегі бір сапар. Фонында – баратын қаланың ғарыштан көрінісі. */
 @Composable
-fun TripCard(item: TripItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TripCard(
+    item: TripItem,
+    onClick: () -> Unit,
+    onMove: (TripList) -> Unit,
+    onFavoriteChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val trip = item.trip
     val city = trip.destination.city
     val condition = item.bestDay?.condition
@@ -39,35 +46,51 @@ fun TripCard(item: TripItem, onClick: () -> Unit, modifier: Modifier = Modifier)
         onClick = onClick,
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 18.dp, top = 8.dp, end = 8.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = city.name,
-                    style = typography.headlineSmall.onPhoto(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = formatDateRange(trip.startDate, trip.endDate),
-                    style = typography.titleSmall.onPhoto(),
-                )
-                Text(
-                    text = adviceText(item),
-                    style = typography.bodyMedium.onPhoto(),
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-                TripStatusChip(item.status)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = city.name,
+                        style = typography.headlineSmall.onPhoto(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = formatDateRange(trip.startDate, trip.endDate),
+                        style = typography.titleSmall.onPhoto(),
+                    )
+                    Text(
+                        text = adviceText(item),
+                        style = typography.bodyMedium.onPhoto(),
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    TripStatusChip(item.status)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row {
+                        FavoriteButton(isFavorite = trip.isFavorite, onChange = onFavoriteChange)
+                        MoveTripMenu(current = trip.list, onMove = onMove)
+                    }
+                    WeatherIcon(condition = condition, size = 64.dp)
+                }
             }
-            WeatherIcon(condition = condition, size = 64.dp)
+            if (item.suggestVisited) {
+                VisitedSuggestion(
+                    onAccept = { onMove(TripList.VISITED) },
+                    modifier = Modifier.padding(start = 18.dp, end = 8.dp, bottom = 8.dp),
+                )
+            }
         }
     }
 }

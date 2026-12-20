@@ -141,6 +141,9 @@ private fun AppNavHost(
                 uiState = uiState,
                 onTripClick = { tripId -> navController.open(Routes.trip(tripId)) },
                 onAddTripClick = { navController.open(Routes.newTrip()) },
+                onTabSelect = viewModel::selectTab,
+                onMoveTrip = viewModel::moveTrip,
+                onFavoriteChange = viewModel::setFavorite,
             )
         }
 

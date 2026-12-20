@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.domain.logic.PackingItem
+import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.domain.model.TripStatus
 import com.example.weathertripplanner.domain.model.WeatherError
 import com.example.weathertripplanner.testutil.FakeTripDao
@@ -106,6 +107,76 @@ class TripViewModelsTest {
         assertEquals(LocalDate.of(2026, 1, 13), trips[0].bestDay?.date)
         assertNull(trips[1].bestDay)
         assertEquals(TripStatus.Finished, trips[2].status)
+    }
+
+    private fun TestScope.openTrips(): TripsViewModel {
+        val viewModel = TripsViewModel(tripRepository, today)
+        collect(viewModel.uiState)
+        advanceUntilIdle()
+        return viewModel
+    }
+
+    private fun TripsViewModel.success() = uiState.value as TripsUiState.Success
+
+    @Test
+    fun `selected tab shows only its own trips`() = runTest {
+        weatherRepository.addCity(almaty)
+        val planned = addTrip("2026-01-12", "2026-01-13")
+        val dream = addTrip("2026-03-01", "2026-03-05")
+        tripRepository.moveTrip(dream, TripList.DREAM)
+        val viewModel = openTrips()
+
+        assertEquals(TripsTab.PLANNED, viewModel.success().selectedTab)
+        assertEquals(listOf(planned), viewModel.success().trips.map { it.trip.id })
+
+        viewModel.selectTab(TripsTab.DREAM)
+        advanceUntilIdle()
+        assertEquals(TripsTab.DREAM, viewModel.success().selectedTab)
+        assertEquals(listOf(dream), viewModel.success().trips.map { it.trip.id })
+
+        viewModel.selectTab(TripsTab.VISITED)
+        advanceUntilIdle()
+        assertTrue(viewModel.success().trips.isEmpty())
+    }
+
+    @Test
+    fun `moving a trip and marking it as favorite update the counters`() = runTest {
+        weatherRepository.addCity(almaty)
+        addTrip("2026-01-12", "2026-01-13")
+        val moved = addTrip("2026-03-01", "2026-03-05")
+        val viewModel = openTrips()
+        assertEquals(2, viewModel.success().counts[TripsTab.PLANNED])
+        assertEquals(0, viewModel.success().counts[TripsTab.FAVORITES])
+
+        viewModel.moveTrip(moved, TripList.POSTPONED)
+        viewModel.setFavorite(moved, true)
+        advanceUntilIdle()
+
+        val counts = viewModel.success().counts
+        assertEquals(1, counts[TripsTab.PLANNED])
+        assertEquals(1, counts[TripsTab.POSTPONED])
+        assertEquals(1, counts[TripsTab.FAVORITES])
+
+        viewModel.selectTab(TripsTab.FAVORITES)
+        advanceUntilIdle()
+        assertEquals(listOf(moved), viewModel.success().trips.map { it.trip.id })
+    }
+
+    @Test
+    fun `finished trip is not moved until the user agrees`() = runTest {
+        weatherRepository.addCity(almaty)
+        val finished = addTrip("2026-01-01", "2026-01-02")
+        val viewModel = openTrips()
+
+        val item = viewModel.success().trips.single()
+        assertTrue(item.suggestVisited)
+        assertEquals(TripList.PLANNED, item.trip.list)
+
+        viewModel.moveTrip(finished, TripList.VISITED)
+        viewModel.selectTab(TripsTab.VISITED)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.success().trips.single().suggestVisited)
     }
 
     @Test
