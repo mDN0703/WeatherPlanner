@@ -7,6 +7,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.example.weathertripplanner.domain.model.TripList
 
 /**
  * Жоспарланған сапар. Бір қалаға бірнеше сапар болуы мүмкін (бір-көп байланысы).
@@ -32,6 +33,9 @@ data class TripEntity(
     @ColumnInfo(name = "start_date") val startDate: String,
     @ColumnInfo(name = "end_date") val endDate: String,
     @ColumnInfo(name = "note") val note: String,
+    /** Room enum мәнін атауымен, мәтін түрінде сақтайды. */
+    @ColumnInfo(name = "list", defaultValue = "PLANNED") val list: TripList = TripList.PLANNED,
+    @ColumnInfo(name = "is_favorite", defaultValue = "0") val isFavorite: Boolean = false,
 )
 
 /** Сапар, оның қаласы және сол қаланың ауа райы – бәрі бір сұраныспен алынады. */
@@ -39,4 +43,10 @@ data class TripWithCity(
     @Embedded val trip: TripEntity,
     @Relation(entity = CityEntity::class, parentColumn = "city_id", entityColumn = "id")
     val city: CityWithWeather,
+)
+
+/** Бір тізімдегі сапарлар саны. Бос тізімдер сұраныс нәтижесіне кірмейді. */
+data class TripListCount(
+    @ColumnInfo(name = "list") val list: TripList,
+    @ColumnInfo(name = "trip_count") val count: Int,
 )

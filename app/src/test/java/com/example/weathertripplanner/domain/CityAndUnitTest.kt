@@ -3,9 +3,11 @@ package com.example.weathertripplanner.domain
 import com.example.weathertripplanner.domain.model.PredefinedCities
 import com.example.weathertripplanner.domain.model.TemperatureUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Дайын қалалар тізімін, іздеуді және температура бірліктерін тексереді. */
 class CityAndUnitTest {
 
     @Test
@@ -18,7 +20,7 @@ class CityAndUnitTest {
 
     @Test
     fun `cities of Kazakhstan are inside the borders of Kazakhstan`() {
-        val cities = PredefinedCities.all.filter { it.country == "Kazakhstan" }
+        val cities = PredefinedCities.all.filter { it.country == "Қазақстан" }
 
         assertEquals(6, cities.size)
         cities.forEach { city ->
@@ -31,12 +33,28 @@ class CityAndUnitTest {
     fun `search ignores letter case and spaces`() {
         val result = PredefinedCities.search("  aLm ")
 
-        assertEquals(listOf("Almaty"), result.map { it.name })
+        assertEquals(listOf("almaty"), result.map { it.id })
+    }
+
+    @Test
+    fun `city is found by its Kazakh, Russian and English names`() {
+        listOf("орал", "уральск", "Uralsk").forEach { query ->
+            assertEquals(query, listOf("uralsk"), PredefinedCities.search(query).map { it.id })
+        }
     }
 
     @Test
     fun `search also looks at the country`() {
-        assertEquals(listOf("Tokyo"), PredefinedCities.search("japan").map { it.name })
+        assertEquals(listOf("tokyo"), PredefinedCities.search("жапония").map { it.id })
+    }
+
+    @Test
+    fun `close coordinates mean the same city`() {
+        val almaty = PredefinedCities.all.first { it.id == "almaty" }
+
+        // Open-Meteo іздеу сервисіндегі Алматының координаталары сәл өзгеше.
+        assertTrue(almaty.isSamePlace(almaty.copy(latitude = 43.25, longitude = 76.91667)))
+        assertFalse(almaty.isSamePlace(PredefinedCities.all.first { it.id == "shymkent" }))
     }
 
     @Test

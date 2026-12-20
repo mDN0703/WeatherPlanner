@@ -11,6 +11,10 @@ data class Trip(
     val note: String,
     /** Баратын қала және оның сақталған ауа райы. */
     val destination: CityWeather,
+    /** Сапар қай тізімде тұр. */
+    val list: TripList = TripList.PLANNED,
+    /** «Таңдаулы» белгісі тізімге байланысты емес. */
+    val isFavorite: Boolean = false,
 ) {
     /** Сапар күндеріне сәйкес келетін болжам. Болжам әлі шықпаса, тізім бос болады. */
     fun forecastDays(): List<DailyForecast> =
@@ -21,6 +25,13 @@ data class Trip(
         today > endDate -> TripStatus.Finished
         else -> TripStatus.Ongoing
     }
+
+    /**
+     * Сапар бітті, бірақ әлі «Жоспарда» тұр. Мұндайда «Барып келдім» тізіміне жылжытуды ұсынамыз.
+     * Сапарды өзіміз жылжытпаймыз: шешімді пайдаланушы қабылдайды.
+     */
+    fun shouldSuggestVisited(today: LocalDate): Boolean =
+        list == TripList.PLANNED && today > endDate
 
     /** Болжам 7 күнге ғана беріледі. Сапардың бірінші күні болжамға осы күні кіреді. */
     fun forecastAvailableFrom(): LocalDate = startDate.minusDays(FORECAST_DAYS - 1L)

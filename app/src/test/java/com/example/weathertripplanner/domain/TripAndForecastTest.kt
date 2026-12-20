@@ -3,6 +3,7 @@ package com.example.weathertripplanner.domain
 import com.example.weathertripplanner.data.mapper.toForecast
 import com.example.weathertripplanner.domain.model.CityWeather
 import com.example.weathertripplanner.domain.model.Trip
+import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.domain.model.TripStatus
 import com.example.weathertripplanner.testutil.TestData
 import java.time.Instant
@@ -51,6 +52,17 @@ class TripAndForecastTest {
             LocalDate.of(2026, 1, 14),
             trip("2026-01-20", "2026-01-22").forecastAvailableFrom(),
         )
+    }
+
+    @Test
+    fun `visited list is suggested only for a finished trip that is still planned`() {
+        val trip = trip("2026-01-15", "2026-01-20")
+        val nextDay = LocalDate.of(2026, 1, 21)
+
+        assertFalse(trip.shouldSuggestVisited(LocalDate.of(2026, 1, 20)))
+        assertTrue(trip.shouldSuggestVisited(nextDay))
+        assertFalse(trip.copy(list = TripList.VISITED).shouldSuggestVisited(nextDay))
+        assertFalse(trip.copy(list = TripList.POSTPONED).shouldSuggestVisited(nextDay))
     }
 
 }

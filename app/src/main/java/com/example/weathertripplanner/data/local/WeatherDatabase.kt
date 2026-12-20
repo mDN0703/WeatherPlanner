@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /** The local database of the app. It is a file on the phone, so it works without internet. */
 @Database(
     entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class, TripEntity::class, HourlyWeatherEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class WeatherDatabase : RoomDatabase() {
@@ -19,6 +19,13 @@ abstract class WeatherDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
     companion object {
+        /** Сапарларға тізім мен «Таңдаулы» белгісін қосады. Ескі сапарлар өшпейді, «Жоспарда» тұрады. */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE trips ADD COLUMN list TEXT NOT NULL DEFAULT 'PLANNED'")
+                db.execSQL("ALTER TABLE trips ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0")
+            }
+        }
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE cities ADD COLUMN region TEXT")
@@ -38,6 +45,6 @@ abstract class WeatherDatabase : RoomDatabase() {
                 context.applicationContext,
                 WeatherDatabase::class.java,
                 "weather_trip_planner.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
 }
