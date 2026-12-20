@@ -203,6 +203,8 @@ fun TripWithCity.toTrip(): Trip = Trip(
     endDate = LocalDate.parse(trip.endDate),
     note = trip.note,
     destination = city.toCityWeather(),
+    list = trip.list,
+    isFavorite = trip.isFavorite,
 )
 
 private fun CurrentWeatherEntity.toCurrentWeather(): CurrentWeather = CurrentWeather(
