@@ -5,6 +5,7 @@
   <!-- Төменгі мәзір -->
   <string name="tab_cities">Қалалар</string>
   <string name="tab_trips">Сапарлар</string>
+  <string name="tab_assistant">Көмекші</string>
   <string name="tab_settings">Баптаулар</string>
   <!-- Батырмалар -->
   <string name="action_add">Қосу</string>
@@ -71,6 +72,36 @@
   <string name="trips_empty_title">Сапар әлі жоқ</string>
   <string name="trips_empty_message">Сапар жоспарлаңыз. Қолданба ең жақсы күнді таңдап, сөмкеге не салу керегін айтады.</string>
   <string name="trip_add">Сапар қосу</string>
+  <!-- Көмекші. LocalAssistant дайын сұрақтардың (question_) бәрін түсінуі керек -->
+  <string name="assistant_title">Көмекші</string>
+  <string name="assistant_source_local">Офлайн кеңес</string>
+  <string name="assistant_greeting_title">Бүгін не киеміз?</string>
+  <string name="assistant_greeting">Ауа райына қарап киім таңдауға, сапарға зат жинауға және серуенге жақсы күн табуға көмектесемін.</string>
+  <string name="assistant_input_hint">Сұрағыңызды жазыңыз</string>
+  <string name="assistant_send">Жіберу</string>
+  <string name="assistant_clear">Чатты тазалау</string>
+  <string name="assistant_thinking">Ойланып жатырмын…</string>
+  <string name="question_today">Бүгін не киемін?</string>
+  <string name="question_umbrella">Ертең қолшатыр керек пе?</string>
+  <string name="question_trip">Сапарға не алайын?</string>
+  <string name="question_best_day">Қай күні серуендеген жақсы?</string>
+  <string name="question_tomorrow">Ертең не киемін?</string>
+  <string name="answer_today">бүгін</string>
+  <string name="answer_tomorrow">ертең</string>
+  <string name="answer_clothes">%1$s, %2$s: ауа шамамен %3$s сияқты сезіледі. Осылай киініңіз:</string>
+  <string name="answer_weather">%1$s, %2$s: %3$s, %4$s / %5$s, жел %6$d м/с.</string>
+  <string name="answer_rain_yes">%1$s, %2$s: жауын ықтималдығы %3$d%%. Қолшатыр алыңыз.</string>
+  <string name="answer_rain_maybe">%1$s, %2$s: жауын ықтималдығы %3$d%%. Шағын қолшатыр ала жүрген дұрыс.</string>
+  <string name="answer_rain_no">%1$s, %2$s: жауын ықтималдығы %3$d%%. Қолшатыр керек емес.</string>
+  <string name="answer_rain_snow">%1$s, %2$s: қар жауады, ықтималдығы %3$d%%. Қолшатырдан гөрі капюшон мен су өткізбейтін аяқ киім пайдалы.</string>
+  <string name="answer_best_day">%1$s: алдағы күндердің ең қолайлысы – %2$s. %3$s, күндіз %4$s.</string>
+  <string name="answer_packing">%1$s, %2$s. Мыналарды алыңыз:</string>
+  <string name="answer_trip_wait">%1$s сапарына болжам әлі шыққан жоқ. %2$s күнінен бастап қайта сұраңыз.</string>
+  <string name="answer_city_not_saved">%1$s тізіміңізде жоқ. Оны «Қалалар» бөлімінен қоссаңыз, ауа райын айта аламын.</string>
+  <string name="answer_no_forecast">%1$s: бұл күнге сақталған болжам жоқ. Интернетті қосып, қаланы жаңартыңыз. Болжам 7 күнге ғана беріледі.</string>
+  <string name="answer_no_trips">Алда сапар жоқ. «Сапарлар» бөлімінде сапар қосыңыз, сонда не алу керегін айтамын.</string>
+  <string name="answer_no_cities">Алдымен «Қалалар» бөлімінде қала қосыңыз.</string>
+  <string name="answer_help">Бұл сұрақты түсінбедім. Офлайн режимде киім, жауын, ауа райы, сапар және серуенге жақсы күн туралы жауап беремін. Мысалы: «Ертең не киемін?»</string>
   <string name="trip_list_planned">Жоспарда</string>
   <string name="trip_list_travelling">Сапардамын</string>
   <string name="trip_list_visited">Барып келдім</string>

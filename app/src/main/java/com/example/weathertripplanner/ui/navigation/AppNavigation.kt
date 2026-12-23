@@ -29,6 +29,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.weathertripplanner.domain.model.TemperatureUnit
 import com.example.weathertripplanner.ui.components.AppTabBar
+import com.example.weathertripplanner.ui.screens.AssistantScreen
 import com.example.weathertripplanner.ui.screens.CitySearchScreen
 import com.example.weathertripplanner.ui.screens.HomeScreen
 import com.example.weathertripplanner.ui.screens.SettingsScreen
@@ -37,6 +38,7 @@ import com.example.weathertripplanner.ui.screens.TripEditScreen
 import com.example.weathertripplanner.ui.screens.TripsScreen
 import com.example.weathertripplanner.ui.screens.WeatherDetailsScreen
 import com.example.weathertripplanner.viewmodel.AppViewModelFactory
+import com.example.weathertripplanner.viewmodel.AssistantViewModel
 import com.example.weathertripplanner.viewmodel.CitySearchViewModel
 import com.example.weathertripplanner.viewmodel.HomeViewModel
 import com.example.weathertripplanner.viewmodel.SettingsViewModel
@@ -144,6 +146,19 @@ private fun AppNavHost(
                 onTabSelect = viewModel::selectTab,
                 onMoveTrip = viewModel::moveTrip,
                 onFavoriteChange = viewModel::setFavorite,
+            )
+        }
+
+        composable(Routes.ASSISTANT) {
+            val viewModel: AssistantViewModel = viewModel(factory = AppViewModelFactory)
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            AssistantScreen(
+                uiState = uiState,
+                temperatureUnit = temperatureUnit,
+                onCitySelect = viewModel::selectCity,
+                onSend = viewModel::send,
+                onClearChat = viewModel::clearChat,
             )
         }
 

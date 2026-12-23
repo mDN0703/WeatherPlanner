@@ -11,6 +11,7 @@ import com.example.weathertripplanner.viewmodel.WeatherViewModel
 object Routes {
     const val CITIES = "cities"
     const val TRIPS = "trips"
+    const val ASSISTANT = "assistant"
     const val SETTINGS = "settings"
 
     const val SEARCH = "search"
@@ -29,7 +30,7 @@ object Routes {
         if (cityId == null) "trip-edit" else "trip-edit?${TripEditViewModel.CITY_ID_KEY}=$cityId"
 }
 
-/** Төменгі мәзірдің үш қойындысы. */
+/** Төменгі мәзірдің төрт қойындысы. */
 enum class Tab(
     val route: String,
     @StringRes val titleRes: Int,
@@ -37,6 +38,7 @@ enum class Tab(
 ) {
     CITIES(Routes.CITIES, R.string.tab_cities, R.drawable.ic_tab_cities),
     TRIPS(Routes.TRIPS, R.string.tab_trips, R.drawable.ic_tab_trips),
+    ASSISTANT(Routes.ASSISTANT, R.string.tab_assistant, R.drawable.ic_tab_assistant),
     SETTINGS(Routes.SETTINGS, R.string.tab_settings, R.drawable.ic_tab_settings);
 
     companion object {

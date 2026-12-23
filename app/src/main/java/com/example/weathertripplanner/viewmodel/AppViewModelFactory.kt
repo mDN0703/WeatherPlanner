@@ -45,6 +45,9 @@ val AppViewModelFactory = viewModelFactory {
         )
     }
     initializer {
+        AssistantViewModel(assistantRepository = container().assistantRepository)
+    }
+    initializer {
         SettingsViewModel(
             settingsRepository = container().settingsRepository,
             scheduler = container().workManagerScheduler,
