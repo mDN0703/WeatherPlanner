@@ -31,6 +31,8 @@ import com.example.weathertripplanner.domain.model.TemperatureUnit
 import com.example.weathertripplanner.ui.components.AppTabBar
 import com.example.weathertripplanner.ui.screens.AssistantScreen
 import com.example.weathertripplanner.ui.screens.CitySearchScreen
+import com.example.weathertripplanner.ui.screens.MapActions
+import com.example.weathertripplanner.ui.screens.MapScreen
 import com.example.weathertripplanner.ui.screens.HomeScreen
 import com.example.weathertripplanner.ui.screens.SettingsScreen
 import com.example.weathertripplanner.ui.screens.TripDetailsScreen
@@ -39,6 +41,7 @@ import com.example.weathertripplanner.ui.screens.TripsScreen
 import com.example.weathertripplanner.ui.screens.WeatherDetailsScreen
 import com.example.weathertripplanner.viewmodel.AppViewModelFactory
 import com.example.weathertripplanner.viewmodel.AssistantViewModel
+import com.example.weathertripplanner.viewmodel.MapViewModel
 import com.example.weathertripplanner.viewmodel.CitySearchViewModel
 import com.example.weathertripplanner.viewmodel.HomeViewModel
 import com.example.weathertripplanner.viewmodel.SettingsViewModel
@@ -146,6 +149,31 @@ private fun AppNavHost(
                 onTabSelect = viewModel::selectTab,
                 onMoveTrip = viewModel::moveTrip,
                 onFavoriteChange = viewModel::setFavorite,
+            )
+        }
+
+        composable(Routes.MAP) {
+            val viewModel: MapViewModel = viewModel(factory = AppViewModelFactory)
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+
+            MapScreen(
+                uiState = uiState,
+                query = viewModel.query,
+                searchState = searchState,
+                temperatureUnit = temperatureUnit,
+                actions = MapActions(
+                    onQueryChange = viewModel::onQueryChange,
+                    onLayerSelect = viewModel::selectLayer,
+                    onDaySelect = viewModel::selectDay,
+                    onCitySelect = viewModel::selectPlace,
+                    onPointSelect = viewModel::selectPoint,
+                    onPlaceClose = viewModel::closePlace,
+                    onSaveCity = viewModel::saveSelectedCity,
+                    onOpenForecast = { cityId -> navController.open(Routes.weather(cityId)) },
+                    onPlanTrip = { cityId -> navController.open(Routes.newTrip(cityId)) },
+                    onRefresh = viewModel::refresh,
+                ),
             )
         }
 

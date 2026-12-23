@@ -4,6 +4,7 @@
   <string name="app_name">Сапар ауа райы</string>
   <!-- Төменгі мәзір -->
   <string name="tab_cities">Қалалар</string>
+  <string name="tab_map">Карта</string>
   <string name="tab_trips">Сапарлар</string>
   <string name="tab_assistant">Көмекші</string>
   <string name="tab_settings">Баптаулар</string>
@@ -72,6 +73,29 @@
   <string name="trips_empty_title">Сапар әлі жоқ</string>
   <string name="trips_empty_message">Сапар жоспарлаңыз. Қолданба ең жақсы күнді таңдап, сөмкеге не салу керегін айтады.</string>
   <string name="trip_add">Сапар қосу</string>
+  <!-- Ауа райы картасы -->
+  <string name="cd_map">Әлемнің ауа райы картасы. Ауа райын көру үшін қаланы немесе кез келген жерді басыңыз</string>
+  <string name="map_search_hint">Кез келген қаланы іздеу</string>
+  <string name="map_layer_temperature">Температура</string>
+  <string name="map_layer_precipitation">Жауын</string>
+  <string name="map_layer_wind">Жел</string>
+  <string name="map_zoom_in">Жақындату</string>
+  <string name="map_zoom_out">Алыстату</string>
+  <string name="map_warmest">Ең жылы жер</string>
+  <string name="map_coldest">Ең суық жер</string>
+  <string name="map_point">Картадағы нүкте</string>
+  <string name="map_close">Жабу</string>
+  <string name="map_precipitation">жауын %1$d%%</string>
+  <string name="map_wind">жел %1$d м/с</string>
+  <string name="map_no_day">Бұл күнге сақталған болжам жоқ</string>
+  <string name="map_open_forecast">Толық болжам</string>
+  <string name="map_plan_trip">Сапар жоспарлау</string>
+  <string name="map_save_city">Қалаларыма қосу</string>
+  <string name="map_offline">Сақталған карта көрсетіліп тұр: %1$s.</string>
+  <string name="map_offline_empty">Картаны бірінші рет жүктеу үшін интернет керек.</string>
+  <string name="map_sources">Open-Meteo · NASA · Natural Earth. Түстер шамамен алынған.</string>
+  <string name="day_tomorrow">Ертең</string>
+
   <!-- Көмекші. LocalAssistant дайын сұрақтардың (question_) бәрін түсінуі керек -->
   <string name="assistant_title">Көмекші</string>
   <string name="assistant_source_local">Офлайн кеңес</string>

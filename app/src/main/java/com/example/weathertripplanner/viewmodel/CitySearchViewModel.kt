@@ -9,16 +9,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.weathertripplanner.data.repository.CitySearchRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.domain.model.City
-import com.example.weathertripplanner.domain.model.PredefinedCities
 import com.example.weathertripplanner.domain.model.WeatherError
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 /** Қалалар тізіміндегі бір жол. */
@@ -45,7 +40,7 @@ class CitySearchViewModel(
         private set
 
     val uiState: StateFlow<CitySearchUiState> = combine(
-        searchCities(snapshotFlow { query }),
+        citySearchRepository.searchWhileTyping(snapshotFlow { query }),
         weatherRepository.observeSavedCities(),
     ) { search, savedCities ->
         val savedIds = savedCities.map { it.city.id }.toSet()
@@ -73,32 +68,4 @@ class CitySearchViewModel(
         viewModelScope.launch { weatherRepository.removeCity(cityId) }
     }
 
-    /**
-     * transformLatest: пайдаланушы жаңа әріп терсе, ескі іздеу тоқтатылады.
-     * Әр әріп сайын интернетке сұраныс жібермеу үшін [TYPING_PAUSE] күтеміз.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun searchCities(queries: Flow<String>): Flow<SearchState> =
-        queries.transformLatest { text ->
-            val needsInternet = citySearchRepository.needsInternet(text)
-
-            // Дайын тізімдегі қалалар бірден көрінеді.
-            emit(SearchState(PredefinedCities.search(text), isSearching = needsInternet))
-
-            if (needsInternet) {
-                delay(TYPING_PAUSE)
-                val result = citySearchRepository.search(text)
-                emit(SearchState(result.cities, isSearching = false, error = result.error))
-            }
-        }
-
-    private class SearchState(
-        val cities: List<City>,
-        val isSearching: Boolean,
-        val error: WeatherError? = null,
-    )
-
-    private companion object {
-        const val TYPING_PAUSE = 400L
-    }
 }

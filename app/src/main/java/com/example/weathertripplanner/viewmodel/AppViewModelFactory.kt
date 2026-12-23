@@ -45,6 +45,13 @@ val AppViewModelFactory = viewModelFactory {
         )
     }
     initializer {
+        MapViewModel(
+            mapRepository = container().mapRepository,
+            weatherRepository = container().weatherRepository,
+            citySearchRepository = container().citySearchRepository,
+        )
+    }
+    initializer {
         AssistantViewModel(assistantRepository = container().assistantRepository)
     }
     initializer {
