@@ -36,6 +36,21 @@ class MigrationTest {
     }
 
     @Test
+    fun `trips survive the update from version 4`() = checkUpdateFrom(version = 4)
+
+    @Test
+    fun `map tables are empty after the update from version 4`() = runTest {
+        createOldDatabase(version = 4)
+
+        val database = WeatherDatabase.create(context)
+        try {
+            assertEquals(emptyList<Any>(), database.mapWeatherDao().observePlaces().first())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun `trips survive the update from version 3`() = checkUpdateFrom(version = 3)
 
     @Test
@@ -80,6 +95,15 @@ class MigrationTest {
                 "INSERT INTO cities (id, name, country, latitude, longitude, added_at) " +
                     "VALUES ('tokyo', 'Tokyo', 'Japan', 35.0, 139.0, 1)",
             )
+            // 4-нұсқада сапардың тізімі мен белгісі бар, ескі нұсқаларда олар әлі жоқ.
+            if (version >= 4) {
+                db.execSQL(
+                    "INSERT INTO trips (id, city_id, start_date, end_date, note, list, is_favorite) " +
+                        "VALUES (7, 'tokyo', '2026-05-01', '2026-05-03', 'Музей', 'PLANNED', 0)",
+                )
+                db.version = version
+                return@use
+            }
             db.execSQL(
                 "INSERT INTO trips (id, city_id, start_date, end_date, note) " +
                     "VALUES (7, 'tokyo', '2026-05-01', '2026-05-03', 'Музей')",

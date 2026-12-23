@@ -9,16 +9,59 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** The local database of the app. It is a file on the phone, so it works without internet. */
 @Database(
-    entities = [CityEntity::class, WeatherEntity::class, CurrentWeatherEntity::class, TripEntity::class, HourlyWeatherEntity::class],
-    version = 4,
+    entities = [
+        CityEntity::class,
+        WeatherEntity::class,
+        CurrentWeatherEntity::class,
+        TripEntity::class,
+        HourlyWeatherEntity::class,
+        MapCurrentEntity::class,
+        MapDailyEntity::class,
+    ],
+    version = 5,
     exportSchema = true,
 )
 abstract class WeatherDatabase : RoomDatabase() {
 
     abstract fun weatherDao(): WeatherDao
     abstract fun tripDao(): TripDao
+    abstract fun mapWeatherDao(): MapWeatherDao
 
     companion object {
+        /**
+         * Ауа райы картасының екі жаңа кестесін қосады. Бұрынғы кестелерге тиіспейді,
+         * сондықтан қалалар мен сапарлар сол күйінде қалады.
+         */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `map_current_weather` (" +
+                        "`place_id` TEXT NOT NULL, " +
+                        "`temperature` REAL NOT NULL, " +
+                        "`apparent_temperature` REAL NOT NULL, " +
+                        "`humidity` INTEGER NOT NULL, " +
+                        "`precipitation` REAL NOT NULL, " +
+                        "`wind_speed` REAL NOT NULL, " +
+                        "`weather_condition` TEXT NOT NULL, " +
+                        "`time_zone` TEXT NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`place_id`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `map_daily_weather` (" +
+                        "`place_id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`min_temperature` REAL NOT NULL, " +
+                        "`max_temperature` REAL NOT NULL, " +
+                        "`weather_condition` TEXT NOT NULL, " +
+                        "`precipitation_probability` INTEGER, " +
+                        "`wind_speed` REAL NOT NULL, " +
+                        "PRIMARY KEY(`place_id`, `date`), " +
+                        "FOREIGN KEY(`place_id`) REFERENCES `map_current_weather`(`place_id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+            }
+        }
         /** Сапарларға тізім мен «Таңдаулы» белгісін қосады. Ескі сапарлар өшпейді, «Жоспарда» тұрады. */
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -45,6 +88,6 @@ abstract class WeatherDatabase : RoomDatabase() {
                 context.applicationContext,
                 WeatherDatabase::class.java,
                 "weather_trip_planner.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
     }
 }
