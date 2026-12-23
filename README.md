@@ -16,6 +16,9 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 - Celsius or Fahrenheit
 - Loading, empty, error and offline states
 - Light and dark theme, phone and tablet layouts, screen rotation
+- Trips in lists (Planned, Travelling, Visited, Dream, Postponed) with a star mark
+- What to wear today in a city, and what to pack for a trip
+- Offline assistant: a chat that answers questions about clothes, rain, weather, the best day for a walk and packing. It works without internet and without any API key. More: [docs/ASSISTANT.md](docs/ASSISTANT.md)
 
 ## Technologies
 
@@ -55,15 +58,17 @@ app/src/main/java/com/example/weathertripplanner/
 │   ├── local/        Room: database, DAO, entities
 │   ├── remote/       Retrofit: API, client, DTO, errors
 │   ├── mapper/       DTO -> domain -> entity
-│   ├── repository/   WeatherRepository
+│   ├── repository/   Weather, Trip, Outfit and Assistant repositories
 │   └── settings/     temperature unit (DataStore)
-├── domain/model/     City, Weather
+├── domain/
+│   ├── model/        City, Weather, Trip
+│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
 ├── viewmodel/        ViewModels and UI states
 ├── ui/
 │   ├── navigation/   AppNavigation
-│   ├── screens/      Home, CitySearch, WeatherDetails, Settings
+│   ├── screens/      Home, CitySearch, WeatherDetails, Trips, Assistant, Settings
 │   ├── components/   cards, forecast row, loading, error
 │   └── theme/        colors, text styles
 ├── MainActivity.kt
@@ -123,6 +128,9 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator is n
 | `WeatherConditionTest` | All weather codes |
 | `CityAndUnitTest` | Cities, search, Celsius to Fahrenheit |
 | `BackgroundUpdateTest` | Time of the next morning update, retry rules |
+| `LocalAssistantTest` | The assistant understands Kazakh, Russian and English questions, the day and the city in the question |
+| `AssistantRepositoryTest`, `AssistantViewModelTest` | The assistant uses saved cities, forecasts and trips; the chat |
+| `qa/AssistantEndToEndTest` | The whole chain with a real Room database: every ready question from the screen is understood, answers change with the saved data |
 
 ### Test results of the team
 
@@ -146,13 +154,14 @@ To see the worker without waiting for the morning, open **Settings > Update now*
 
 ## Team
 
-There are three people in the team, so we divided the fourth role (Architecture / QA) between us.
+There are four people in the team. From day 5 the fourth role (Architecture / QA) has its own participant.
 
 | Participant | Role | Responsible for |
 | --- | --- | --- |
-| 1. ____________ | UI and screen states | Compose screens, navigation, ViewModel, StateFlow. `ui/`, `res/`, `viewmodel/`, `MainActivity.kt` |
-| 2. ____________ | Network and background work | Retrofit, DTO, API errors, repository, WorkManager. `data/remote/`, `data/mapper/`, `data/repository/`, `worker/`, `di/` |
-| 3. ____________ | Database, logic, QA | Room, DAO, DataStore, domain models, test integration, automatic build. `data/local/`, `data/settings/`, `domain/`, `.github/` |
+| 1. aswlit | UI and screen states | Compose screens, navigation, ViewModel, StateFlow. `ui/`, `res/`, `viewmodel/`, `MainActivity.kt` |
+| 2. Bonaastu | Network and background work | Retrofit, DTO, API errors, repository, WorkManager. `data/remote/`, `data/mapper/`, `data/repository/`, `worker/`, `di/` |
+| 3. mDN0703 | Database and logic | Room, DAO, DataStore, domain models, migrations, automatic build. `data/local/`, `data/settings/`, `domain/`, `app/schemas/`, `.github/` |
+| 4. pkkamina | Architecture / QA | End-to-end tests, documentation. `app/src/test/.../qa/`, `docs/`, `README.md` |
 
 ## Use of AI tools
 
@@ -160,8 +169,8 @@ There are three people in the team, so we divided the fourth role (Architecture 
 | --- | --- |
 | Which AI tool was used? | Claude (Anthropic). Other tools: ____________ |
 | What did it help with? | It generated the first version of the whole project from the assignment text: Kotlin code, Gradle files, icons, tests, README and EXAM_PREPARATION.md |
-| Which parts did the students review? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ |
-| Which parts did the students change, and why? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ |
+| Which parts did the students review? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
+| Which parts did the students change, and why? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
 | How did the students check that the code works? | ____________ |
 
 The students are responsible for this code. Every participant must understand their part and be able to explain it without help.
