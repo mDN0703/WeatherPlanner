@@ -18,6 +18,7 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 - Light and dark theme, phone and tablet layouts, screen rotation
 - Trips in lists (Planned, Travelling, Visited, Dream, Postponed) with a star mark
 - What to wear today in a city, and what to pack for a trip
+- Weather map: the whole world on one map, with temperature, precipitation or wind for today and the next 6 days. Tap a city or any point to see its weather. More: [docs/MAP.md](docs/MAP.md)
 - Offline assistant: a chat that answers questions about clothes, rain, weather, the best day for a walk and packing. It works without internet and without any API key. More: [docs/ASSISTANT.md](docs/ASSISTANT.md)
 
 ## Technologies
@@ -58,17 +59,18 @@ app/src/main/java/com/example/weathertripplanner/
 │   ├── local/        Room: database, DAO, entities
 │   ├── remote/       Retrofit: API, client, DTO, errors
 │   ├── mapper/       DTO -> domain -> entity
-│   ├── repository/   Weather, Trip, Outfit and Assistant repositories
+│   ├── repository/   Weather, Trip, Outfit, Assistant and Map repositories
 │   └── settings/     temperature unit (DataStore)
 ├── domain/
-│   ├── model/        City, Weather, Trip
+│   ├── model/        City, Weather, Trip, WorldCities, MapWeather
 │   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
 ├── viewmodel/        ViewModels and UI states
 ├── ui/
 │   ├── navigation/   AppNavigation
-│   ├── screens/      Home, CitySearch, WeatherDetails, Trips, Assistant, Settings
+│   ├── map/          the weather map: zoom, colours, borders, markers
+│   ├── screens/      Home, CitySearch, WeatherDetails, Map, Trips, Assistant, Settings
 │   ├── components/   cards, forecast row, loading, error
 │   └── theme/        colors, text styles
 ├── MainActivity.kt
@@ -130,6 +132,11 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator is n
 | `BackgroundUpdateTest` | Time of the next morning update, retry rules |
 | `LocalAssistantTest` | The assistant understands Kazakh, Russian and English questions, the day and the city in the question |
 | `AssistantRepositoryTest`, `AssistantViewModelTest` | The assistant uses saved cities, forecasts and trips; the chat |
+| `WorldCitiesTest`, `MapWeatherDaoTest` | Cities of the map, map tables in a real Room database |
+| `MapApiTest`, `MapRepositoryTest` | Many places in one request, batches, the one-hour cache, broken answers |
+| `MapViewModelTest`, `ui/map/MapMathTest` | Layers, days, selected place, search; zoom and colour scale |
+| `MigrationTest` | Trips survive the update from versions 2, 3 and 4; the map tables are created |
+| `qa/MapEndToEndTest` | The map with a real Room database: saved, reused for an hour, kept without internet, does not change the user's cities |
 | `qa/AssistantEndToEndTest` | The whole chain with a real Room database: every ready question from the screen is understood, answers change with the saved data |
 
 ### Test results of the team
