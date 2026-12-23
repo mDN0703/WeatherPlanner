@@ -7,6 +7,7 @@ import com.example.weathertripplanner.data.remote.RetrofitClient
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.data.repository.CitySearchRepository
 import com.example.weathertripplanner.data.repository.AssistantRepository
+import com.example.weathertripplanner.data.repository.MapRepository
 import com.example.weathertripplanner.data.repository.OutfitRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.settings.SettingsRepository
@@ -25,11 +26,18 @@ class AppContainer(private val context: Context) {
     private val httpClient by lazy { RetrofitClient.createHttpClient(enableLogging = BuildConfig.DEBUG) }
     val earthMap by lazy { EarthMap(context.resources) }
 
+    private val weatherApi by lazy { RetrofitClient.createWeatherApi(httpClient) }
+
     val weatherRepository: WeatherRepository by lazy {
         WeatherRepository(
-            api = RetrofitClient.createWeatherApi(httpClient),
+            api = weatherApi,
             dao = database.weatherDao(),
         )
+    }
+
+    /** Ауа райы картасы: картадағы қалалардың болжамы бөлек кестелерде сақталады. */
+    val mapRepository: MapRepository by lazy {
+        MapRepository(api = weatherApi, dao = database.mapWeatherDao())
     }
 
     val tripRepository by lazy { TripRepository(database.tripDao()) }

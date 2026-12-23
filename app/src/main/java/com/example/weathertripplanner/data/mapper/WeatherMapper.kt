@@ -115,7 +115,7 @@ private fun parseDateTime(text: String?): LocalDateTime? =
         null
     }
 
-private fun parseTimeZone(text: String?): ZoneId =
+internal fun parseTimeZone(text: String?): ZoneId =
     try {
         ZoneId.of(text.orEmpty())
     } catch (_: DateTimeException) {

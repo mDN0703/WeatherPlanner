@@ -17,6 +17,24 @@ interface WeatherApi {
         @Query("forecast_days") forecastDays: Int = 7,
     ): ForecastResponseDto
 
+    /**
+     * Бірнеше жердің ауа райы бір сұраныспен: координаталар үтір арқылы жазылады.
+     * Жауап – тізім, оның реті сұраныстағы координаталар ретімен бірдей.
+     * Картаға сағаттық болжам керек емес, сондықтан ол сұралмайды.
+     *
+     * Бір ғана координата берілсе, сервис тізім емес, жалғыз объект қайтарады.
+     * Ондайда [getForecast] қолдану керек.
+     */
+    @GET("v1/forecast")
+    suspend fun getForecasts(
+        @Query("latitude") latitudes: String,
+        @Query("longitude") longitudes: String,
+        @Query("current") current: String = CURRENT_FIELDS,
+        @Query("daily") daily: String = DAILY_FIELDS,
+        @Query("timezone") timezone: String = "auto",
+        @Query("forecast_days") forecastDays: Int = 7,
+    ): List<ForecastResponseDto?>
+
     companion object {
         const val CURRENT_FIELDS =
             "temperature_2m,relative_humidity_2m,apparent_temperature," +

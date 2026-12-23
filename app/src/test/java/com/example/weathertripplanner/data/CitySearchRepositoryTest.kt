@@ -47,6 +47,15 @@ class CitySearchRepositoryTest {
     }
 
     @Test
+    fun `map cities are found without internet`() = runTest {
+        // Бір әріп – интернетке сұраныс кетпейді.
+        assertTrue("paris" in repository.searchOffline("Париж").map { it.id })
+        val result = repository.search("П")
+        assertTrue("paris" in result.cities.map { it.id })
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
     fun `country name is in Kazakh and region is kept`() = runTest {
         server.enqueue(MockResponse().setBody(TestData.citiesJson()))
 
