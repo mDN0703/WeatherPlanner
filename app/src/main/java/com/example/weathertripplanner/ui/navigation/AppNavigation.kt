@@ -29,6 +29,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.weathertripplanner.domain.model.TemperatureUnit
 import com.example.weathertripplanner.ui.components.AppTabBar
+import com.example.weathertripplanner.ui.components.PackingActions
 import com.example.weathertripplanner.ui.screens.AssistantScreen
 import com.example.weathertripplanner.ui.screens.CitySearchScreen
 import com.example.weathertripplanner.ui.screens.MapActions
@@ -254,6 +255,11 @@ private fun AppNavHost(
             TripDetailsScreen(
                 uiState = uiState,
                 temperatureUnit = temperatureUnit,
+                packingActions = PackingActions(
+                    onPackedChange = viewModel::setPacked,
+                    onAddItem = viewModel::addPackingItem,
+                    onRemoveItem = viewModel::removePackingItem,
+                ),
                 onDeleteTrip = viewModel::removeTrip,
                 onBackClick = navController::goBack,
             )

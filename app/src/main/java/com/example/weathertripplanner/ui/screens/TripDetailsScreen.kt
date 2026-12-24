@@ -4,9 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -27,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.weathertripplanner.R
-import com.example.weathertripplanner.domain.logic.PackingItem
 import com.example.weathertripplanner.domain.model.DailyForecast
 import com.example.weathertripplanner.domain.model.Forecast
 import com.example.weathertripplanner.domain.model.TemperatureUnit
@@ -43,6 +44,8 @@ import com.example.weathertripplanner.ui.components.GroupedSection
 import com.example.weathertripplanner.ui.components.InlineTopBar
 import com.example.weathertripplanner.ui.components.LoadingView
 import com.example.weathertripplanner.ui.components.OfflineBanner
+import com.example.weathertripplanner.ui.components.PackingActions
+import com.example.weathertripplanner.ui.components.PackingSection
 import com.example.weathertripplanner.ui.components.RowDivider
 import com.example.weathertripplanner.ui.components.SpaceScaffold
 import com.example.weathertripplanner.ui.components.WeatherIcon
@@ -52,7 +55,6 @@ import com.example.weathertripplanner.ui.format.formatDateTime
 import com.example.weathertripplanner.ui.format.formatFullDay
 import com.example.weathertripplanner.ui.format.formatTemperature
 import com.example.weathertripplanner.ui.format.labelRes
-import com.example.weathertripplanner.ui.format.visuals
 import com.example.weathertripplanner.ui.theme.onPhoto
 import com.example.weathertripplanner.viewmodel.TripDay
 import com.example.weathertripplanner.viewmodel.TripDetailsUiState
@@ -63,6 +65,7 @@ import java.time.LocalDate
 fun TripDetailsScreen(
     uiState: TripDetailsUiState,
     temperatureUnit: TemperatureUnit,
+    packingActions: PackingActions,
     onDeleteTrip: () -> Unit,
     onBackClick: () -> Unit,
 ) {
@@ -99,6 +102,9 @@ fun TripDetailsScreen(
         val contentModifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
+            // Пернетақта ашылғанда жаңа зат жазылатын өріс көрініп тұруы керек.
+            .consumeWindowInsets(innerPadding)
+            .imePadding()
 
         when (uiState) {
             TripDetailsUiState.Loading, TripDetailsUiState.NotFound -> LoadingView(
@@ -117,7 +123,7 @@ fun TripDetailsScreen(
                         .widthIn(max = MAX_CONTENT_WIDTH),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    TripContent(uiState, temperatureUnit, onDeleteTrip)
+                    TripContent(uiState, temperatureUnit, packingActions, onDeleteTrip)
                 }
             }
         }
@@ -128,6 +134,7 @@ fun TripDetailsScreen(
 private fun TripContent(
     state: TripDetailsUiState.Success,
     temperatureUnit: TemperatureUnit,
+    packingActions: PackingActions,
     onDeleteTrip: () -> Unit,
 ) {
     val trip = state.trip
@@ -159,10 +166,11 @@ private fun TripContent(
                 ClothesList(items = state.clothes, modifier = Modifier.padding(14.dp))
             }
         }
-        PackingSection(state.packingList)
+        PackingSection(state.checklist, hasForecast = true, packingActions)
         TripDaysSection(state.days, trip.destination.forecast)
     } else {
         NoForecastCard(trip)
+        PackingSection(state.checklist, hasForecast = false, packingActions)
     }
 
     if (trip.note.isNotBlank()) {
@@ -206,24 +214,6 @@ private fun BestDayCard(day: DailyForecast, unit: TemperatureUnit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun PackingSection(items: List<PackingItem>) {
-    GroupedSection(title = stringResource(R.string.trip_packing_title)) {
-        if (items.isEmpty()) {
-            GroupedRow(title = stringResource(R.string.trip_packing_empty))
-        }
-        items.forEachIndexed { index, item ->
-            // Сызық иконканың емес, мәтіннің тұсынан басталады.
-            if (index > 0) RowDivider(startIndent = 54.dp)
-            GroupedRow(
-                title = stringResource(item.visuals.titleRes),
-                subtitle = stringResource(item.visuals.reasonRes),
-                iconRes = item.visuals.iconRes,
-            )
         }
     }
 }

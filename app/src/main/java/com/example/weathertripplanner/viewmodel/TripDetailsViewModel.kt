@@ -4,12 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weathertripplanner.data.repository.OutfitRepository
+import com.example.weathertripplanner.data.repository.PackingRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.domain.logic.BodyPart
 import com.example.weathertripplanner.domain.logic.ClothingItem
 import com.example.weathertripplanner.domain.logic.DayRating
-import com.example.weathertripplanner.domain.logic.PackingItem
+import com.example.weathertripplanner.domain.logic.PackingChecklist
+import com.example.weathertripplanner.domain.logic.PackingEntry
 import com.example.weathertripplanner.domain.logic.TripAdvisor
 import com.example.weathertripplanner.domain.model.DailyForecast
 import com.example.weathertripplanner.domain.model.Trip
@@ -32,9 +34,10 @@ sealed interface TripDetailsUiState {
         /** Болжам әлі шықпаса, тізімдер бос, ал [bestDay] null болады. */
         val days: List<TripDay>,
         val bestDay: DailyForecast?,
-        /** Бастан аяққа дейінгі киім. Қосымша заттар [packingList] ішінде. */
+        /** Бастан аяққа дейінгі киім. Қосымша заттар [checklist] ішінде. */
         val clothes: List<ClothingItem>,
-        val packingList: List<PackingItem>,
+        /** Сөмкеге салынатын заттар. Болжам шықпаса, мұнда тек пайдаланушының өз заттары тұрады. */
+        val checklist: PackingChecklist,
         /** Соңғы жаңарту сәтсіз болса, оның себебі. */
         val offlineReason: WeatherError?,
     ) : TripDetailsUiState
@@ -48,6 +51,7 @@ class TripDetailsViewModel(
     private val tripRepository: TripRepository,
     private val weatherRepository: WeatherRepository,
     outfitRepository: OutfitRepository,
+    private val packingRepository: PackingRepository,
 ) : ViewModel() {
 
     private val tripId: Long = checkNotNull(savedStateHandle[TRIP_ID_KEY])
@@ -56,11 +60,12 @@ class TripDetailsViewModel(
         tripRepository.observeTrip(tripId),
         weatherRepository.refreshErrors,
         outfitRepository.observeTripClothes(tripId),
-    ) { trip, errors, clothes ->
+        packingRepository.observeChecklist(tripId),
+    ) { trip, errors, clothes, checklist ->
         if (trip == null) {
             TripDetailsUiState.NotFound
         } else {
-            createTripState(trip, clothes, errors[trip.destination.city.id])
+            createTripState(trip, clothes, checklist, errors[trip.destination.city.id])
         }
     }.stateIn(
         viewModelScope,
@@ -81,6 +86,18 @@ class TripDetailsViewModel(
         viewModelScope.launch { tripRepository.removeTrip(tripId) }
     }
 
+    fun setPacked(entry: PackingEntry, isPacked: Boolean) {
+        viewModelScope.launch { packingRepository.setPacked(tripId, entry, isPacked) }
+    }
+
+    fun addPackingItem(name: String) {
+        viewModelScope.launch { packingRepository.addOwnItem(tripId, name) }
+    }
+
+    fun removePackingItem(itemId: Long) {
+        viewModelScope.launch { packingRepository.removeOwnItem(itemId) }
+    }
+
     companion object {
         const val TRIP_ID_KEY = "tripId"
     }
@@ -89,6 +106,7 @@ class TripDetailsViewModel(
 private fun createTripState(
     trip: Trip,
     clothes: List<ClothingItem>,
+    checklist: PackingChecklist,
     error: WeatherError?,
 ): TripDetailsUiState.Success {
     val days = trip.forecastDays()
@@ -98,7 +116,7 @@ private fun createTripState(
         bestDay = TripAdvisor.bestDay(days),
         // Қолшатыр сияқты заттар «Сөмкеге не салу керек» бөлімінде тұр, оларды екі рет көрсетпейміз.
         clothes = clothes.filter { it.bodyPart != BodyPart.EXTRA },
-        packingList = TripAdvisor.packingList(days),
+        checklist = checklist,
         offlineReason = error,
     )
 }

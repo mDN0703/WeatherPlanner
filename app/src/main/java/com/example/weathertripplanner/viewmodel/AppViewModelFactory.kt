@@ -42,6 +42,7 @@ val AppViewModelFactory = viewModelFactory {
             tripRepository = container().tripRepository,
             weatherRepository = container().weatherRepository,
             outfitRepository = container().outfitRepository,
+            packingRepository = container().packingRepository,
         )
     }
     initializer {

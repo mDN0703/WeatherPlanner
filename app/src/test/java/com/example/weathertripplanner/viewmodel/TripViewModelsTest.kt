@@ -2,13 +2,16 @@ package com.example.weathertripplanner.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.example.weathertripplanner.data.repository.OutfitRepository
+import com.example.weathertripplanner.data.repository.PackingRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.domain.logic.BodyPart
+import com.example.weathertripplanner.domain.logic.PackingEntry
 import com.example.weathertripplanner.domain.logic.PackingItem
 import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.domain.model.TripStatus
 import com.example.weathertripplanner.domain.model.WeatherError
+import com.example.weathertripplanner.testutil.FakePackingDao
 import com.example.weathertripplanner.testutil.FakeTripDao
 import com.example.weathertripplanner.testutil.FakeWeatherApi
 import com.example.weathertripplanner.testutil.FakeWeatherDao
@@ -53,6 +56,11 @@ class TripViewModelsTest {
         dao = FakeTripDao(weatherDao),
         ioDispatcher = mainDispatcherRule.dispatcher,
     )
+    private val packingRepository = PackingRepository(
+        dao = FakePackingDao(),
+        tripRepository = tripRepository,
+        ioDispatcher = mainDispatcherRule.dispatcher,
+    )
     private val today = Clock.fixed(Instant.parse("2026-01-10T06:00:00Z"), ZoneOffset.UTC)
 
     /** Экран ашық тұрғандай күйді тыңдайды. */
@@ -69,6 +77,7 @@ class TripViewModelsTest {
             tripRepository = tripRepository,
             weatherRepository = weatherRepository,
             outfitRepository = OutfitRepository(weatherRepository, tripRepository),
+            packingRepository = packingRepository,
         )
         collect(viewModel.uiState)
         return viewModel
@@ -230,7 +239,8 @@ class TripViewModelsTest {
         assertEquals(1, api.requestCount)
         assertEquals(2, state.days.size)
         assertEquals(LocalDate.of(2026, 1, 11), state.bestDay?.date)
-        assertTrue(PackingItem.WARM_JACKET in state.packingList)
+        val jacket = PackingEntry.Suggested(PackingItem.WARM_JACKET, isPacked = false)
+        assertTrue(jacket in state.checklist.entries)
         assertNull(state.offlineReason)
     }
 
@@ -253,6 +263,41 @@ class TripViewModelsTest {
         advanceUntilIdle()
 
         assertTrue((viewModel.uiState.value as TripDetailsUiState.Success).clothes.isEmpty())
+    }
+
+    @Test
+    fun `user packs a suggestion and own item`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-01-10", "2026-01-11"))
+        advanceUntilIdle()
+        fun checklist() = (viewModel.uiState.value as TripDetailsUiState.Success).checklist
+        val suggestions = checklist().entries.size
+
+        viewModel.addPackingItem("Паспорт")
+        advanceUntilIdle()
+        checklist().entries.forEach { viewModel.setPacked(it, isPacked = true) }
+        advanceUntilIdle()
+
+        assertEquals(suggestions + 1, checklist().packedCount)
+        assertTrue(checklist().isComplete)
+
+        val passport = checklist().entries.last() as PackingEntry.Own
+        viewModel.removePackingItem(passport.id)
+        advanceUntilIdle()
+        assertEquals(suggestions, checklist().entries.size)
+    }
+
+    @Test
+    fun `own item can be added before the forecast is ready`() = runTest {
+        weatherRepository.addCity(almaty)
+        val viewModel = openTrip(addTrip("2026-03-01", "2026-03-05"))
+
+        viewModel.addPackingItem("Билет")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as TripDetailsUiState.Success
+        assertNull(state.bestDay)
+        assertEquals("Билет", (state.checklist.entries.single() as PackingEntry.Own).name)
     }
 
     @Test
