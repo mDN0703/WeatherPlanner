@@ -9,6 +9,7 @@ import com.example.weathertripplanner.data.repository.CitySearchRepository
 import com.example.weathertripplanner.data.repository.AssistantRepository
 import com.example.weathertripplanner.data.repository.MapRepository
 import com.example.weathertripplanner.data.repository.OutfitRepository
+import com.example.weathertripplanner.data.repository.PackingRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.settings.SettingsRepository
 import com.example.weathertripplanner.ui.earth.EarthMap
@@ -41,6 +42,7 @@ class AppContainer(private val context: Context) {
     }
 
     val tripRepository by lazy { TripRepository(database.tripDao()) }
+    val packingRepository by lazy { PackingRepository(database.packingDao(), tripRepository) }
     val outfitRepository by lazy { OutfitRepository(weatherRepository, tripRepository) }
     val assistantRepository by lazy { AssistantRepository(weatherRepository, tripRepository) }
     val citySearchRepository by lazy {
