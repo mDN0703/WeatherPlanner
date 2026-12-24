@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.weathertripplanner.data.local.OwnPackingItemEntity
 import com.example.weathertripplanner.data.local.TripEntity
 import com.example.weathertripplanner.data.local.WeatherDatabase
 import com.example.weathertripplanner.domain.model.TripList
@@ -33,6 +34,24 @@ class MigrationTest {
     @After
     fun deleteDatabase() {
         context.deleteDatabase(DATABASE_NAME)
+    }
+
+    @Test
+    fun `trips survive the update from version 5`() = checkUpdateFrom(version = 5)
+
+    @Test
+    fun `packing list works for an old trip after the update`() = runTest {
+        createOldDatabase(version = 5)
+
+        val database = WeatherDatabase.create(context)
+        try {
+            val dao = database.packingDao()
+            assertEquals(emptyList<Any>(), dao.observeOwnItems(tripId = 7).first())
+            dao.insertOwnItem(OwnPackingItemEntity(tripId = 7, name = "Паспорт"))
+            assertEquals("Паспорт", dao.observeOwnItems(tripId = 7).first().single().name)
+        } finally {
+            database.close()
+        }
     }
 
     @Test

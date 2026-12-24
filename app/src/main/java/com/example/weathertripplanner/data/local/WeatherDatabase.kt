@@ -17,8 +17,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         HourlyWeatherEntity::class,
         MapCurrentEntity::class,
         MapDailyEntity::class,
+        PackedSuggestionEntity::class,
+        OwnPackingItemEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class WeatherDatabase : RoomDatabase() {
@@ -26,8 +28,36 @@ abstract class WeatherDatabase : RoomDatabase() {
     abstract fun weatherDao(): WeatherDao
     abstract fun tripDao(): TripDao
     abstract fun mapWeatherDao(): MapWeatherDao
+    abstract fun packingDao(): PackingDao
 
     companion object {
+        /** Жинау тізімінің екі жаңа кестесін қосады. Сапарлар сол күйінде қалады. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `packed_suggestions` (" +
+                        "`trip_id` INTEGER NOT NULL, " +
+                        "`item` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`trip_id`, `item`), " +
+                        "FOREIGN KEY(`trip_id`) REFERENCES `trips`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `own_packing_items` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`trip_id` INTEGER NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`is_packed` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`trip_id`) REFERENCES `trips`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_own_packing_items_trip_id` " +
+                        "ON `own_packing_items` (`trip_id`)",
+                )
+            }
+        }
+
         /**
          * Ауа райы картасының екі жаңа кестесін қосады. Бұрынғы кестелерге тиіспейді,
          * сондықтан қалалар мен сапарлар сол күйінде қалады.
@@ -88,6 +118,12 @@ abstract class WeatherDatabase : RoomDatabase() {
                 context.applicationContext,
                 WeatherDatabase::class.java,
                 "weather_trip_planner.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+            ).addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+            ).build()
     }
 }
