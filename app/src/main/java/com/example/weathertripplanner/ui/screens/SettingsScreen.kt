@@ -31,6 +31,7 @@ import com.example.weathertripplanner.ui.components.RowDivider
 import com.example.weathertripplanner.ui.components.SectionTitle
 import com.example.weathertripplanner.ui.components.SegmentedControl
 import com.example.weathertripplanner.ui.components.SourceLink
+import com.example.weathertripplanner.ui.components.TripReminderSection
 import com.example.weathertripplanner.ui.format.formatDateTime
 import com.example.weathertripplanner.ui.theme.onPhoto
 import com.example.weathertripplanner.worker.BackgroundUpdateStatus
@@ -42,8 +43,11 @@ fun SettingsScreen(
     temperatureUnit: TemperatureUnit,
     backgroundStatus: BackgroundUpdateStatus,
     lastBackgroundUpdate: Instant?,
+    areTripRemindersEnabled: Boolean,
     onTemperatureUnitChange: (TemperatureUnit) -> Unit,
     onUpdateNowClick: () -> Unit,
+    onTripRemindersChange: (Boolean) -> Unit,
+    onCheckRemindersClick: () -> Unit,
 ) {
     LargeTitleScaffold(title = stringResource(R.string.tab_settings)) { innerPadding ->
         Column(
@@ -60,6 +64,11 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 TemperatureUnitSection(temperatureUnit, onTemperatureUnitChange)
+                TripReminderSection(
+                    isEnabled = areTripRemindersEnabled,
+                    onEnabledChange = onTripRemindersChange,
+                    onCheckNowClick = onCheckRemindersClick,
+                )
                 BackgroundUpdateSection(
                     status = backgroundStatus,
                     lastUpdate = lastBackgroundUpdate,

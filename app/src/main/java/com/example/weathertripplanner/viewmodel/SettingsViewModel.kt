@@ -30,11 +30,25 @@ class SettingsViewModel(
     val lastBackgroundUpdate: StateFlow<Instant?> = settingsRepository.lastBackgroundUpdate
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
+    val areTripRemindersEnabled: StateFlow<Boolean> = settingsRepository.tripRemindersEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), false)
+
     fun setTemperatureUnit(unit: TemperatureUnit) {
         viewModelScope.launch { settingsRepository.setTemperatureUnit(unit) }
     }
 
     fun runUpdateNow() {
         scheduler.runUpdateNow()
+    }
+
+    fun setTripRemindersEnabled(isEnabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setTripRemindersEnabled(isEnabled)
+            if (isEnabled) scheduler.scheduleTripReminders() else scheduler.cancelTripReminders()
+        }
+    }
+
+    fun checkTripRemindersNow() {
+        scheduler.checkTripRemindersNow()
     }
 }

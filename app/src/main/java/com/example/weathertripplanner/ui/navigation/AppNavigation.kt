@@ -51,9 +51,17 @@ import com.example.weathertripplanner.viewmodel.TripEditViewModel
 import com.example.weathertripplanner.viewmodel.TripsViewModel
 import com.example.weathertripplanner.viewmodel.WeatherViewModel
 
-/** Қолданбаның негізгі қаңқасы: экрандар және төменгі мәзір. */
+/**
+ * Қолданбаның негізгі қаңқасы: экрандар және төменгі мәзір.
+ *
+ * [tripToOpen] – хабарландыру басылса, соның сапары. Беті ашылған соң [onTripOpened] шақырылады.
+ */
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    tripToOpen: Long? = null,
+    onTripOpened: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = Tab.fromRoute(backStackEntry?.destination?.route ?: Routes.CITIES)
@@ -87,6 +95,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 selected = currentTab ?: lastTab,
                 onSelect = navController::openTab,
             )
+        }
+    }
+
+    LaunchedEffect(tripToOpen) {
+        if (tripToOpen != null) {
+            // launchSingleTop мұнда жарамайды: басқа сапардың беті ашық тұрса, ол ауыспай қалады.
+            navController.navigate(Routes.trip(tripToOpen))
+            onTripOpened()
         }
     }
 }
@@ -196,13 +212,18 @@ private fun AppNavHost(
                 .collectAsStateWithLifecycle()
             val lastUpdate by settingsViewModel.lastBackgroundUpdate
                 .collectAsStateWithLifecycle()
+            val areRemindersEnabled by settingsViewModel.areTripRemindersEnabled
+                .collectAsStateWithLifecycle()
 
             SettingsScreen(
                 temperatureUnit = temperatureUnit,
                 backgroundStatus = backgroundStatus,
                 lastBackgroundUpdate = lastUpdate,
+                areTripRemindersEnabled = areRemindersEnabled,
                 onTemperatureUnitChange = settingsViewModel::setTemperatureUnit,
                 onUpdateNowClick = settingsViewModel::runUpdateNow,
+                onTripRemindersChange = settingsViewModel::setTripRemindersEnabled,
+                onCheckRemindersClick = settingsViewModel::checkTripRemindersNow,
             )
         }
 

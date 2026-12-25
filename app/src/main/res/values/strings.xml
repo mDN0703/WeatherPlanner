@@ -260,6 +260,17 @@
   <string name="settings_temperature_title">Температура бірлігі</string>
   <string name="settings_celsius">Цельсий, °C</string>
   <string name="settings_fahrenheit">Фаренгейт, °F</string>
+  <string name="reminder_title">Сапарды еске салу</string>
+  <string name="reminder_switch">Бір күн бұрын еске салу</string>
+  <string name="reminder_message">Сапар ертең басталса, шамамен 19:00-де ауа райы мен сөмкеге салынбаған заттар туралы хабарландыру келеді. Интернет керек емес.</string>
+  <string name="reminder_check_now">Ертеңгі сапарды қазір тексеру</string>
+  <string name="reminder_blocked">Хабарландыруға рұқсат жоқ</string>
+  <string name="reminder_blocked_hint">Телефон баптауларын ашу үшін басыңыз</string>
+  <string name="reminder_channel">Сапарды еске салу</string>
+  <string name="reminder_tomorrow">Ертең сапар: %1$s</string>
+  <string name="reminder_today">Бүгін сапар: %1$s</string>
+  <string name="reminder_not_packed">Сөмкеге әлі салынбаған зат: %1$d</string>
+  <string name="reminder_all_packed">Сөмке дайын. Жолыңыз болсын!</string>
   <string name="settings_background_title">Таңғы жаңарту</string>
   <string name="settings_background_message">Қолданба барлық қаланы күніне бір рет, шамамен 07:00-де, интернет болғанда жаңартады. Батареяны үнемдеу үшін дәл уақытты Android таңдайды.</string>
   <string name="settings_next_update">Келесі жаңарту</string>

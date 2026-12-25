@@ -1,6 +1,7 @@
 package com.example.weathertripplanner
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -17,14 +18,21 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.weathertripplanner.ui.earth.LocalEarthMap
 import com.example.weathertripplanner.ui.format.KAZAKH
 import com.example.weathertripplanner.ui.navigation.AppNavigation
+import com.example.weathertripplanner.ui.notification.reminderTripId
 import com.example.weathertripplanner.ui.theme.WeatherTripPlannerTheme
 
 /** Қолданбаның жалғыз Activity-і. Барлық экран – оның ішіндегі Compose функциялары. */
 class MainActivity : ComponentActivity() {
+
+    /** Хабарландыру арқылы ашылатын сапар. */
+    private var tripToOpen by mutableStateOf<Long?>(null)
 
     /** Телефон тілі басқа болса да, қолданба (күнтізбені қоса) қазақша жұмыс істейді. */
     override fun attachBaseContext(newBase: Context) {
@@ -45,6 +53,7 @@ class MainActivity : ComponentActivity() {
         // Пайдаланушы қолданбаны ашқанда savedInstanceState null болады, экран бұрылғанда – жоқ.
         if (savedInstanceState == null) {
             container.workManagerScheduler.scheduleMorningUpdate()
+            tripToOpen = intent.reminderTripId()
         }
 
         setContent {
@@ -60,10 +69,18 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.windowInsetsPadding(
                                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
                             ),
+                            tripToOpen = tripToOpen,
+                            onTripOpened = { tripToOpen = null },
                         )
                     }
                 }
             }
         }
+    }
+
+    /** Қолданба ашық тұрғанда хабарландыру басылды. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        tripToOpen = intent.reminderTripId()
     }
 }
