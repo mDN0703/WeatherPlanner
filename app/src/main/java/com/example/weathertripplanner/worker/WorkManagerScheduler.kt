@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.example.weathertripplanner.domain.logic.TripReminders
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -70,6 +71,38 @@ class WorkManagerScheduler(context: Context) {
         workManager.enqueueUniqueWork(MANUAL_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
+    /**
+     * Plans a check of tomorrow's trips every 24 hours, starting at the next 19:00.
+     * It needs no internet: trips and forecasts are saved on the phone.
+     */
+    fun scheduleTripReminders() {
+        val nextEvening = TripReminders.nextRun(ZonedDateTime.now())
+
+        val request = PeriodicWorkRequestBuilder<TripReminderWorker>(24, TimeUnit.HOURS)
+            .setNextScheduleTimeOverride(nextEvening.toInstant().toEpochMilli())
+            .addTag(TripReminderWorker.TAG_EVENING)
+            .build()
+
+        workManager.enqueueUniquePeriodicWork(
+            REMINDER_WORK_NAME,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            request,
+        )
+    }
+
+    fun cancelTripReminders() {
+        workManager.cancelUniqueWork(REMINDER_WORK_NAME)
+    }
+
+    /** Checks tomorrow's trips right now. Useful for a demonstration. */
+    fun checkTripRemindersNow() {
+        workManager.enqueueUniqueWork(
+            MANUAL_REMINDER_WORK_NAME,
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<TripReminderWorker>().build(),
+        )
+    }
+
     fun observeStatus(): Flow<BackgroundUpdateStatus> = combine(
         workManager.getWorkInfosForUniqueWorkFlow(MORNING_WORK_NAME),
         workManager.getWorkInfosForUniqueWorkFlow(MANUAL_WORK_NAME),
@@ -85,6 +118,8 @@ class WorkManagerScheduler(context: Context) {
     private companion object {
         const val MORNING_WORK_NAME = "morning-weather-update"
         const val MANUAL_WORK_NAME = "manual-weather-update"
+        const val REMINDER_WORK_NAME = "evening-trip-reminder"
+        const val MANUAL_REMINDER_WORK_NAME = "manual-trip-reminder"
     }
 }
 

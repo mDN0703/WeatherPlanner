@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- WorkManager телефонда интернет пайда болғанша күтуі үшін керек. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Сапарды еске салу үшін керек. Android 13-тен бастап рұқсатты пайдаланушы өзі береді. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".WeatherTripPlannerApp"

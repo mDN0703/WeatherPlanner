@@ -10,9 +10,11 @@ import com.example.weathertripplanner.data.repository.AssistantRepository
 import com.example.weathertripplanner.data.repository.MapRepository
 import com.example.weathertripplanner.data.repository.OutfitRepository
 import com.example.weathertripplanner.data.repository.PackingRepository
+import com.example.weathertripplanner.data.repository.ReminderRepository
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.data.settings.SettingsRepository
 import com.example.weathertripplanner.ui.earth.EarthMap
+import com.example.weathertripplanner.worker.ReminderNotifier
 import com.example.weathertripplanner.worker.WorkManagerScheduler
 
 /**
@@ -21,7 +23,11 @@ import com.example.weathertripplanner.worker.WorkManagerScheduler
  *
  * "by lazy" means: create the object when somebody needs it for the first time.
  */
-class AppContainer(private val context: Context) {
+class AppContainer(
+    private val context: Context,
+    /** The UI layer shows reminders. Without it a reminder does nothing. */
+    val reminderNotifier: ReminderNotifier = ReminderNotifier { _, _ -> },
+) {
 
     private val database by lazy { WeatherDatabase.create(context) }
     private val httpClient by lazy { RetrofitClient.createHttpClient(enableLogging = BuildConfig.DEBUG) }
@@ -43,6 +49,7 @@ class AppContainer(private val context: Context) {
 
     val tripRepository by lazy { TripRepository(database.tripDao()) }
     val packingRepository by lazy { PackingRepository(database.packingDao(), tripRepository) }
+    val reminderRepository by lazy { ReminderRepository(tripRepository, packingRepository) }
     val outfitRepository by lazy { OutfitRepository(weatherRepository, tripRepository) }
     val assistantRepository by lazy { AssistantRepository(weatherRepository, tripRepository) }
     val citySearchRepository by lazy {
