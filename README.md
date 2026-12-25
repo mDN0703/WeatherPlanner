@@ -20,6 +20,7 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 - What to wear today in a city, and what to pack for a trip
 - Weather map: the whole world on one map, with temperature, precipitation or wind for today and the next 6 days. Tap a city or any point to see its weather. More: [docs/MAP.md](docs/MAP.md)
 - Packing checklist for every trip: advice from the forecast and your own items, with check marks and a counter. More: [docs/PACKING.md](docs/PACKING.md)
+- Trip reminder: in the evening before a trip the phone shows a notification with the weather and the number of items that are not packed. More: [docs/REMINDERS.md](docs/REMINDERS.md)
 - Offline assistant: a chat that answers questions about clothes, rain, weather, the best day for a walk and packing. It works without internet and without any API key. More: [docs/ASSISTANT.md](docs/ASSISTANT.md)
 
 ## Technologies
@@ -60,11 +61,11 @@ app/src/main/java/com/example/weathertripplanner/
 │   ├── local/        Room: database, DAO, entities
 │   ├── remote/       Retrofit: API, client, DTO, errors
 │   ├── mapper/       DTO -> domain -> entity
-│   ├── repository/   Weather, Trip, Outfit, Assistant, Map and Packing repositories
+│   ├── repository/   Weather, Trip, Outfit, Assistant, Map, Packing and Reminder repositories
 │   └── settings/     temperature unit (DataStore)
 ├── domain/
 │   ├── model/        City, Weather, Trip, WorldCities, MapWeather
-│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist
+│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
 ├── viewmodel/        ViewModels and UI states
@@ -138,6 +139,9 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator is n
 | `MapViewModelTest`, `ui/map/MapMathTest` | Layers, days, selected place, search; zoom and colour scale |
 | `MigrationTest` | Trips survive the update from versions 2, 3, 4 and 5; the map and packing tables are created |
 | `PackingChecklistTest`, `PackingDaoTest`, `PackingRepositoryTest` | Rules of the packing checklist, its tables in a real Room database, own items |
+| `TripRemindersTest`, `ReminderRepositoryTest`, `SettingsRepositoryTest` | Which trips are reminded and when, data of a reminder, the switch is saved |
+| `ui/notification/TripReminderNotificationsTest` | Text of the notification, opening the trip, blocked notifications |
+| `qa/ReminderEndToEndTest` | From a saved trip to the notification with a real Room database |
 | `qa/PackingEndToEndTest` | Check marks are kept after the app is opened again, the list is deleted together with the trip |
 | `qa/MapEndToEndTest` | The map with a real Room database: saved, reused for an hour, kept without internet, does not change the user's cities |
 | `qa/AssistantEndToEndTest` | The whole chain with a real Room database: every ready question from the screen is understood, answers change with the saved data |
