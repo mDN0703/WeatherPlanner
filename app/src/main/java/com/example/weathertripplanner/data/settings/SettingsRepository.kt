@@ -3,6 +3,7 @@ package com.example.weathertripplanner.data.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -38,6 +39,11 @@ class SettingsRepository(context: Context) {
         values[LAST_BACKGROUND_UPDATE]?.let(Instant::ofEpochMilli)
     }
 
+    /** Should the app remind about trips? Off until the user turns it on. */
+    val tripRemindersEnabled: Flow<Boolean> = preferences.map { values ->
+        values[TRIP_REMINDERS] ?: false
+    }
+
     suspend fun setTemperatureUnit(unit: TemperatureUnit) {
         dataStore.edit { values -> values[TEMPERATURE_UNIT] = unit.name }
     }
@@ -46,8 +52,13 @@ class SettingsRepository(context: Context) {
         dataStore.edit { values -> values[LAST_BACKGROUND_UPDATE] = time.toEpochMilli() }
     }
 
+    suspend fun setTripRemindersEnabled(isEnabled: Boolean) {
+        dataStore.edit { values -> values[TRIP_REMINDERS] = isEnabled }
+    }
+
     private companion object {
         val TEMPERATURE_UNIT = stringPreferencesKey("temperature_unit")
         val LAST_BACKGROUND_UPDATE = longPreferencesKey("last_background_update")
+        val TRIP_REMINDERS = booleanPreferencesKey("trip_reminders")
     }
 }
