@@ -6,6 +6,7 @@ import com.example.weathertripplanner.data.local.WeatherDatabase
 import com.example.weathertripplanner.data.remote.RetrofitClient
 import com.example.weathertripplanner.data.repository.WeatherRepository
 import com.example.weathertripplanner.data.repository.CitySearchRepository
+import com.example.weathertripplanner.data.repository.CompareRepository
 import com.example.weathertripplanner.data.repository.AssistantRepository
 import com.example.weathertripplanner.data.repository.MapRepository
 import com.example.weathertripplanner.data.repository.OutfitRepository
@@ -51,6 +52,7 @@ class AppContainer(
     val packingRepository by lazy { PackingRepository(database.packingDao(), tripRepository) }
     val reminderRepository by lazy { ReminderRepository(tripRepository, packingRepository) }
     val outfitRepository by lazy { OutfitRepository(weatherRepository, tripRepository) }
+    val compareRepository by lazy { CompareRepository(weatherRepository) }
     val assistantRepository by lazy { AssistantRepository(weatherRepository, tripRepository) }
     val citySearchRepository by lazy {
         CitySearchRepository(RetrofitClient.createGeocodingApi(httpClient))
