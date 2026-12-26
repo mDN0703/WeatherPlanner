@@ -7,7 +7,7 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 ## Features
 
 - List of favorite cities with the current temperature and weather
-- Search, add and remove cities (8 cities: Astana, Almaty, Uralsk, Shymkent, Karaganda, Aktobe, London, Tokyo)
+- Search for any city in the world, add and remove cities. A ready list of cities is found without internet too
 - Current weather: temperature, "feels like", humidity, wind, precipitation
 - 7-day forecast: date, icon, weather, minimum and maximum temperature, precipitation probability, wind
 - Saved forecasts are available without internet, with an offline message and the time of the last update

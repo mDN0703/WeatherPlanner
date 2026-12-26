@@ -17,19 +17,20 @@ Simple explanations of the project. Read a part, then open the file that is name
 11. [Two theory questions for each participant](#11-two-theory-questions-for-each-participant)
 12. [10-minute demonstration](#12-10-minute-demonstration)
 13. [How to show offline mode](#13-how-to-show-offline-mode)
+14. [The newer features](#14-the-newer-features)
 
 ---
 
 ## 1. Project overview
 
-Weather Trip Planner helps a traveler to check the weather in several cities. The user saves cities, sees the current weather and a 7-day forecast, and can open the app without internet.
+Weather Trip Planner helps a traveler to check the weather in several cities. The user saves cities, sees the current weather and a 7-day forecast, and can open the app without internet. The app also helps to plan a trip: it chooses the best day, clothes and things to pack, and it reminds about the trip. These features are in [part 14](#14-the-newer-features).
 
 The whole project in four sentences:
 
 1. **Retrofit** downloads the weather from Open-Meteo.
 2. **Room** saves it on the phone.
 3. **ViewModel** turns the saved data into a screen state, and **Compose** draws this state.
-4. **WorkManager** repeats the download every morning.
+4. **WorkManager** repeats the download every morning and checks tomorrow's trips every evening.
 
 ## 2. Architecture
 
@@ -85,8 +86,8 @@ Three parts of Room:
 
 | Part | What it is | In our project |
 | --- | --- | --- |
-| Entity | One table. One object is one row | `CityEntity`, `WeatherEntity`, `CurrentWeatherEntity` |
-| DAO | The list of commands for the tables | `WeatherDao` |
+| Entity | One table. One object is one row | `CityEntity`, `WeatherEntity`, `TripEntity`... 9 tables in total |
+| DAO | The list of commands for the tables | `WeatherDao`, `TripDao`, `MapWeatherDao`, `PackingDao` |
 | Database | Connects the entities and the DAO | `WeatherDatabase` |
 
 Important words:
@@ -173,7 +174,9 @@ WorkManager runs tasks in the background, even if the app is closed or the phone
 
 **Why is 07:00 not exact?** Android saves battery. It collects background jobs of many apps and runs them together. If the phone sleeps or is offline, the update starts later. For an exact time there is `AlarmManager`, but a weather update does not need it.
 
-**Where to look:** `worker/WorkManagerScheduler.kt`, `worker/WeatherUpdateWorker.kt`.
+The second job is `TripReminderWorker`, every day at about 19:00. It needs no internet, because the trips and forecasts are already saved.
+
+**Where to look:** `worker/WorkManagerScheduler.kt`, `worker/WeatherUpdateWorker.kt`, `worker/TripReminderWorker.kt`.
 
 ## 9. Offline-first
 
@@ -198,13 +201,13 @@ The only case when the user sees an error screen is when nothing was ever saved 
 ## 10. Questions the teacher can ask
 
 **1. What does your app do?**
-It saves cities and shows their current weather and a 7-day forecast. It works without internet and updates itself every morning.
+It saves cities and shows their current weather and a 7-day forecast. It works without internet and updates itself every morning. It also helps to plan a trip: the best day, clothes, a packing list and a reminder.
 
 **2. Why did you choose MVVM?**
 It separates the screen from the logic. The code is easier to read and test, and the state is not lost when the screen rotates.
 
 **3. What is the role of the repository?**
-It is the only class that knows about both the internet and the database. ViewModels ask the repository and do not know where the data comes from.
+`WeatherRepository` knows about both the internet and the database. ViewModels ask the repository and do not know where the data comes from.
 
 **4. What happens if there is no internet?**
 Retrofit throws an `IOException`. The repository catches it and returns `Failure(NO_INTERNET)`. The weather in Room does not change, so the user sees it together with the offline message.
@@ -263,6 +266,38 @@ In DataStore, a small storage for settings. The database always keeps Celsius, a
 **22. Did you use AI?**
 Answer honestly and show the section "Use of AI tools" in the README. Say which part you checked or changed, and explain your part of the code.
 
+### Questions about the newer features
+
+**23. Is your assistant artificial intelligence?**
+No, it is not a neural network. `LocalAssistant` finds key words in the question: the topic, the day and the city. Then it answers with the same rules as the rest of the app. This is why it needs no internet and no API key.
+
+**24. How does the app choose clothes?**
+`OutfitAdvisor` looks at the "feels like" temperature, precipitation and wind. These are ordinary rules in the code, so we can test them.
+
+**25. How does the app choose the best day or the best city?**
+Every day gets a score from 0 to 100. Cold, heat, precipitation and wind take points away. The best day has the highest score, and a city gets the average score of its days. The table is in part 14.
+
+**26. The map shows many cities. Do you send one request for each city?**
+No. One request asks for up to 50 places. The map is downloaded again only when the saved data is older than one hour, because Open-Meteo is free only up to a daily limit.
+
+**27. What happens to the user's trips when the database changes?**
+They stay. Every new version has a migration. `MigrationTest` opens old versions of the database and checks that the trips are still there.
+
+**28. Why do you save the check marks of the packing list, but not the advice itself?**
+The forecast changes every day, so the advice is calculated again. We save only what the user did: check marks and own items. An item that is already packed stays in the list, even if the new forecast does not need it.
+
+**29. How does the trip reminder work?**
+WorkManager starts `TripReminderWorker` every day at about 19:00. It finds planned trips that start tomorrow and shows a notification. A tap opens the page of the trip. The reminder is off until the user turns it on.
+
+**30. Why does the app ask for a permission?**
+From Android 13 an app must ask before it shows notifications. We ask only when the user turns the reminder on. If the user refuses, the rest of the app works as before.
+
+**31. "Today" is different in Tokyo and in Almaty. Which one do you use?**
+The date in the city. The forecast has the time zone of the city, and `Forecast.today()` uses it.
+
+**32. What is an end-to-end test?**
+It checks the whole way of a feature and not one class. Example: `CompareEndToEndTest` takes a JSON answer, saves it in a real Room database and checks the final list of cities.
+
 ## 11. Two theory questions for each participant
 
 ### Participant 1: UI
@@ -301,21 +336,23 @@ A unit test checks a small part of the code automatically. A fake is a simple re
 
 **Before the exam**
 
-- Install the app and open it with internet. Add Astana, Almaty and Tokyo. Open each of them once.
-- Remove Uralsk if you added it. You will add it during the demonstration.
+- Install the app and open it with internet. Add Astana, Almaty and Tokyo. Open each of them once. Open the map once, so that it is saved too.
+- Add a trip to Almaty that starts tomorrow. Turn the trip reminder off, you will turn it on during the demonstration.
+- Remove Uralsk (Орал) if you added it. You will add it during the demonstration.
 - Open the project in Android Studio. Keep `WeatherRepository.kt`, `WeatherDao.kt`, `WeatherApi.kt` and `WeatherUpdateWorker.kt` open in tabs.
 - Run the tests once, so that the second run is fast.
-- Charge the phone and turn off notifications.
+- Charge the phone. Turn off notifications of other apps, but not of ours: you will show the trip reminder. Do not use "Do not disturb".
 
 | Time | Who | Show | Say |
 | --- | --- | --- | --- |
-| 0:00–1:00 | Participant 4 | Home screen | "Our app is a weather planner for trips. It shows the weather in saved cities, works offline and updates itself every morning. We used Kotlin, Compose, Retrofit, Room and WorkManager." |
-| 1:00–3:00 | Participant 1 | Press **Add city**, type "ura", add Uralsk, go back. Open Almaty, scroll the 7 days. Rotate the phone | "All screens are Compose functions with Material 3. A screen gets a state and draws it. After a rotation the data is still here, because the ViewModel is alive." |
-| 3:00–4:30 | Participant 2 | `WeatherApi.kt`, then the request from `docs/API.md` in a browser | "This interface describes one GET request. Retrofit writes the code. This is the JSON, and these DTO classes have the same shape. Here we turn exceptions into simple errors." |
-| 4:30–6:00 | Participant 3 | `WeatherEntity.kt` and `WeatherDao.kt` | "We have three tables. The key is city plus date, so there are no duplicates. This function returns Flow, so the screen gets every change." |
-| 6:00–7:30 | Participant 3 | Offline mode, see part 13 | "There is no internet now. The app shows the saved forecast, the time when it was saved, and this offline message." |
-| 7:30–8:30 | Participant 4 | **Settings**: morning update, then **Update now**. Show `WeatherUpdateWorker.kt` | "WorkManager plans the next update for 07:00. The exact time is not guaranteed, because Android saves battery. This button starts the same worker now." |
-| 8:30–9:30 | Participant 4 | Run the tests in Android Studio, show `WeatherRepositoryTest.kt` | "MockWebServer plays the role of Open-Meteo. We check a correct answer, a server error, a timeout and work without a connection." |
+| 0:00–1:00 | Participant 4 | Home screen with the globe | "Our app is a weather planner for trips. It shows the weather in saved cities, helps to plan a trip, works offline and updates itself. We used Kotlin, Compose, Retrofit, Room and WorkManager." |
+| 1:00–2:30 | Participant 1 | Press **Қала қосу**, type "ora", add Орал, go back. Tap **Қай қалада ауа райы жақсы?** and switch the days. Rotate the phone | "All screens are Compose functions with Material 3. A screen gets a state and draws it. After a rotation the data is still here, because the ViewModel is alive." |
+| 2:30–3:30 | Participant 1 | **Сапарлар**: open the trip, show the best day, the clothes and the packing list. Mark one item | "The advice comes from the saved forecast. The check mark is saved in the database." |
+| 3:30–5:00 | Participant 2 | `WeatherApi.kt`, then the request from `docs/API.md` in a browser. Then the **Карта** tab | "This interface describes GET requests. Retrofit writes the code. This is the JSON, and these DTO classes have the same shape. The map asks for up to 50 places in one request." |
+| 5:00–6:15 | Participant 3 | `WeatherEntity.kt`, `WeatherDao.kt`, the migrations in `WeatherDatabase.kt` | "The key of the forecast is city plus date, so there are no duplicates. This function returns Flow, so the screen gets every change. Migrations keep the user's trips when the tables change." |
+| 6:15–7:15 | Participant 3 | Offline mode, see part 13. Ask a question in **Көмекші** | "There is no internet now. The app shows the saved forecast, and the assistant still answers, because it uses rules and saved data." |
+| 7:15–8:30 | Participant 2 | **Баптаулар**: turn on **Бір күн бұрын еске салу**, tap **Ертеңгі сапарды қазір тексеру**. Show `WorkManagerScheduler.kt` | "WorkManager plans the update for 07:00 and the reminder for 19:00. The exact time is not guaranteed, because Android saves battery. This button starts the same check now." |
+| 8:30–9:30 | Participant 4 | Run `CompareEndToEndTest` in Android Studio, show `WeatherRepositoryTest.kt` | "MockWebServer plays the role of Open-Meteo. We check a correct answer, a server error and work without a connection. End-to-end tests check a whole feature." |
 | 9:30–10:00 | Everyone | README: team and AI section | "These were our roles. This is how we used AI. We are ready for your questions." |
 
 **If something goes wrong**
@@ -328,10 +365,70 @@ A unit test checks a small part of the code automatically. A fake is a simple re
 
 1. Turn the internet on. Open the app, add a city and wait until its weather appears.
 2. Turn on **airplane mode** and check that Wi-Fi is off too.
-3. In the app pull the list down. A yellow message **"You are offline"** appears, and the weather stays on the screen.
+3. In the app pull the list down. A yellow message **"Интернет жоқ"** (no internet) appears, and the weather stays on the screen.
 4. Open a city. The current weather and the 7-day forecast are here. The message shows when the forecast was saved.
 5. Close the app completely (swipe it away) and open it again. The weather is still here, because it is in the Room database and not in memory.
-6. Add a city that you have never added before, and open it. Now there is nothing saved, so the app shows the error screen with the button **Try again**.
-7. Turn the internet on and press **Try again**. The weather appears.
+6. Add a city that you have never added before, for example Лондон (it is in the ready list, so the search finds it without internet), and open it. Now there is nothing saved, so the app shows the error screen with the button **Қайталап көру** (try again).
+7. Turn the internet on and press **Қайталап көру**. The weather appears.
 
 Extra, in Android Studio: **View > Tool Windows > App Inspection > Database Inspector**. Open the table `daily_weather` and show the saved rows.
+
+## 14. The newer features
+
+The basic app shows weather in cities. The newer features use the same saved forecasts, so most of them work without internet.
+
+| Feature | In simple words | Rules (participant 3) | Data (participant 2) | Screen (participant 1) |
+| --- | --- | --- | --- | --- |
+| City search | Finds any city in the world | `PredefinedCities`, `WorldCities` | `CitySearchRepository`, `GeocodingApi` | `CitySearchScreen` |
+| Trips | A city, dates and a note. Five lists and a star | `Trip`, `TripList` | `TripRepository` | `TripsScreen`, `TripDetailsScreen` |
+| Clothes advice | What to wear now and on a trip | `OutfitAdvisor` | `OutfitRepository` | `ClothesList` |
+| Assistant | A chat with answers from saved data | `LocalAssistant` | `AssistantRepository` | `AssistantScreen` |
+| Weather map | The whole world on one map | `WorldCities`, `MapWeather` | `MapRepository` | `MapScreen` |
+| Packing list | Advice and own items with check marks | `PackingChecklist` | `PackingRepository` | `PackingSection` |
+| Trip reminder | A notification in the evening before a trip | `TripReminders` | `ReminderRepository`, `TripReminderWorker` | `TripReminderNotifications` |
+| City comparison | In which saved city is the weather better | `CityComparison` | `CompareRepository` | `CompareScreen` |
+
+Participant 4 checks the whole way of a feature in `app/src/test/.../qa/` and describes it in `docs/`.
+
+### The score of a day
+
+`TripAdvisor.score` is the base of the best day of a trip and of the city comparison. Every day starts with 100 points and loses points for bad weather:
+
+| Reason | How many points are lost |
+| --- | --- |
+| Maximum temperature below 12° or above 27° | 2 for every degree, at most 40 |
+| Precipitation probability | 0.3 for every percent |
+| Wind stronger than 20 km/h | 1 for every km/h above 20, at most 20 |
+| Rain, snow or thunderstorm | 10, 15 or 30 |
+
+70 or more is good, 45 to 69 is fair, less than 45 is poor. The score of a city in the comparison is the average of its days.
+
+Example: maximum 2°, snow, probability 50 %, calm wind. 100 − 20 − 15 − 15 = 50, a fair day.
+
+### Migrations
+
+When the tables change, the version of the database grows. A **migration** is the list of SQL commands that changes the old tables and keeps the user's data.
+
+| Version | What was added |
+| --- | --- |
+| 1 → 2 | Trips |
+| 2 → 3 | Hourly forecast, region of a city |
+| 3 → 4 | List and star of a trip |
+| 4 → 5 | Two tables of the map |
+| 5 → 6 | Two tables of the packing list |
+
+Reminders and the city comparison did not need new tables. The reminder switch is in DataStore, and the comparison is calculated from saved forecasts.
+
+**Where to look:** `data/local/WeatherDatabase.kt`, `MigrationTest.kt`.
+
+### What the app cannot do
+
+It is better to say this yourself than to wait for the question.
+
+- The forecast is only for 7 days. A trip that is further away has no weather advice yet.
+- The assistant is not a neural network. It does not understand every question.
+- The time of background work is not exact.
+- There is no account and no copy on a server. The data is only on this phone.
+- The interface is only in Kazakh.
+
+**More:** [ASSISTANT](docs/ASSISTANT.md), [MAP](docs/MAP.md), [PACKING](docs/PACKING.md), [REMINDERS](docs/REMINDERS.md), [COMPARE](docs/COMPARE.md).
