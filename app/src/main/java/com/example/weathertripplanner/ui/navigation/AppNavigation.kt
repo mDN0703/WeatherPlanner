@@ -32,6 +32,7 @@ import com.example.weathertripplanner.ui.components.AppTabBar
 import com.example.weathertripplanner.ui.components.PackingActions
 import com.example.weathertripplanner.ui.screens.AssistantScreen
 import com.example.weathertripplanner.ui.screens.CitySearchScreen
+import com.example.weathertripplanner.ui.screens.CompareScreen
 import com.example.weathertripplanner.ui.screens.MapActions
 import com.example.weathertripplanner.ui.screens.MapScreen
 import com.example.weathertripplanner.ui.screens.HomeScreen
@@ -44,6 +45,7 @@ import com.example.weathertripplanner.viewmodel.AppViewModelFactory
 import com.example.weathertripplanner.viewmodel.AssistantViewModel
 import com.example.weathertripplanner.viewmodel.MapViewModel
 import com.example.weathertripplanner.viewmodel.CitySearchViewModel
+import com.example.weathertripplanner.viewmodel.CompareViewModel
 import com.example.weathertripplanner.viewmodel.HomeViewModel
 import com.example.weathertripplanner.viewmodel.SettingsViewModel
 import com.example.weathertripplanner.viewmodel.TripDetailsViewModel
@@ -152,6 +154,20 @@ private fun AppNavHost(
                 onCityClick = { cityId -> navController.open(Routes.weather(cityId)) },
                 onRemoveCity = viewModel::removeCity,
                 onAddCityClick = { navController.open(Routes.SEARCH) },
+                onCompareClick = { navController.open(Routes.COMPARE) },
+            )
+        }
+
+        composable(Routes.COMPARE) {
+            val viewModel: CompareViewModel = viewModel(factory = AppViewModelFactory)
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            CompareScreen(
+                uiState = uiState,
+                temperatureUnit = temperatureUnit,
+                onPeriodSelect = viewModel::selectPeriod,
+                onCityClick = { cityId -> navController.open(Routes.weather(cityId)) },
+                onBackClick = navController::goBack,
             )
         }
 

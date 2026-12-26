@@ -288,6 +288,23 @@
   <string name="nasa_credits">Жер картасы: NASA Earth Observatory (Blue Marble, Earth\'s City Lights). Ғарыштан түсірілген фотолар: Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Бұл – оқу жобасы, NASA-ның ресми қолданбасы емес.</string>
   <string name="nasa_attribution">Фотолар: NASA, eol.jsc.nasa.gov</string>
   <string name="nasa_url" translatable="false">https://eol.jsc.nasa.gov/</string>
+  <!-- Қалаларды салыстыру -->
+  <string name="compare_open">Қай қалада ауа райы жақсы?</string>
+  <string name="compare_open_subtitle">Сақталған қалаларды салыстыру</string>
+  <string name="compare_title">Салыстыру</string>
+  <string name="compare_weekend">Демалыс</string>
+  <string name="compare_week">7 күн</string>
+  <string name="compare_winner">Ең жақсы қала</string>
+  <string name="compare_tie">Ұпайы тең қалалар</string>
+  <string name="compare_score">%1$d ұпай</string>
+  <string name="compare_all">Барлық қала</string>
+  <string name="compare_good_days">Қолайлы күн: %1$d / %2$d</string>
+  <string name="compare_best_day">Ең жақсысы: %1$s</string>
+  <string name="compare_footer">Ұпай 0-ден 100-ге дейін. Ол температураға, жауын-шашынға және желге қарап есептеледі.</string>
+  <string name="compare_no_forecast_title">Болжамы жоқ қалалар</string>
+  <string name="compare_no_forecast_message">Бұл күндерге болжам сақталмаған. Басты экранда ауа райын жаңартыңыз.</string>
+  <string name="compare_empty_title">Салыстыратын болжам жоқ</string>
+  <string name="compare_empty_message">Интернетке қосылып, ауа райын жаңартыңыз.</string>
   <!-- Ауа райы түрлері -->
   <string name="condition_clear">Ашық аспан</string>
   <string name="condition_mainly_clear">Негізінен ашық</string>

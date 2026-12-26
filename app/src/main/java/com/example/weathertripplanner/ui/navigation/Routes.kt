@@ -16,6 +16,7 @@ object Routes {
     const val SETTINGS = "settings"
 
     const val SEARCH = "search"
+    const val COMPARE = "compare"
     const val WEATHER = "weather/{${WeatherViewModel.CITY_ID_KEY}}"
     const val TRIP = "trip/{${TripDetailsViewModel.TRIP_ID_KEY}}"
 

@@ -1,5 +1,6 @@
 package com.example.weathertripplanner.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,8 @@ import com.example.weathertripplanner.domain.model.TemperatureUnit
 import com.example.weathertripplanner.domain.model.WeatherError
 import com.example.weathertripplanner.ui.components.BarIconButton
 import com.example.weathertripplanner.ui.components.BarTextButton
+import com.example.weathertripplanner.ui.components.GroupedRow
+import com.example.weathertripplanner.ui.components.GroupedSection
 import com.example.weathertripplanner.ui.components.LargeTitleScaffold
 import com.example.weathertripplanner.ui.components.LoadingView
 import com.example.weathertripplanner.ui.components.OfflineBanner
@@ -56,6 +59,7 @@ fun HomeScreen(
     onCityClick: (cityId: String) -> Unit,
     onRemoveCity: (cityId: String) -> Unit,
     onAddCityClick: () -> Unit,
+    onCompareClick: () -> Unit,
 ) {
     val cities = when (uiState) {
         is HomeUiState.Success -> uiState.cities
@@ -123,6 +127,7 @@ fun HomeScreen(
                     temperatureUnit = temperatureUnit,
                     onCityClick = onCityClick,
                     onRemoveCity = onRemoveCity,
+                    onCompareClick = onCompareClick,
                 )
             }
         }
@@ -212,6 +217,7 @@ private fun CityGrid(
     temperatureUnit: TemperatureUnit,
     onCityClick: (cityId: String) -> Unit,
     onRemoveCity: (cityId: String) -> Unit,
+    onCompareClick: () -> Unit,
 ) {
     var cityIdToRemove by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -231,6 +237,19 @@ private fun CityGrid(
                     reason = offlineReason,
                     message = stringResource(R.string.offline_saved),
                 )
+            }
+        }
+        // Бір қаланы салыстыратын ештеңе жоқ.
+        if (cities.size > 1) {
+            item(key = "compare", span = { GridItemSpan(maxLineSpan) }) {
+                GroupedSection {
+                    GroupedRow(
+                        title = stringResource(R.string.compare_open),
+                        subtitle = stringResource(R.string.compare_open_subtitle),
+                        iconRes = R.drawable.ic_compare,
+                        modifier = Modifier.clickable(onClick = onCompareClick),
+                    )
+                }
             }
         }
         items(cities, key = { it.city.id }) { cityWeather ->

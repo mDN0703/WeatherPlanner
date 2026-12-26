@@ -14,6 +14,9 @@ val AppViewModelFactory = viewModelFactory {
         HomeViewModel(weatherRepository = container().weatherRepository)
     }
     initializer {
+        CompareViewModel(compareRepository = container().compareRepository)
+    }
+    initializer {
         CitySearchViewModel(
             weatherRepository = container().weatherRepository,
             citySearchRepository = container().citySearchRepository,
