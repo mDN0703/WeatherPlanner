@@ -66,13 +66,13 @@ object TripAdvisor {
         return score.toInt().coerceIn(0, 100)
     }
 
-    fun rate(day: DailyForecast): DayRating {
-        val score = score(day)
-        return when {
-            score >= 70 -> DayRating.GOOD
-            score >= 45 -> DayRating.FAIR
-            else -> DayRating.POOR
-        }
+    fun rate(day: DailyForecast): DayRating = rate(score(day))
+
+    /** Ұпайды бағаға айналдырады. Бірнеше күннің орташа ұпайына да жарайды. */
+    fun rate(score: Int): DayRating = when {
+        score >= 70 -> DayRating.GOOD
+        score >= 45 -> DayRating.FAIR
+        else -> DayRating.POOR
     }
 
     /** Ұпайы ең жоғары күн. Ұпайлары тең болса, ертерек күн таңдалады. */
