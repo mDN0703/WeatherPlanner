@@ -21,6 +21,7 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 - Weather map: the whole world on one map, with temperature, precipitation or wind for today and the next 6 days. Tap a city or any point to see its weather. More: [docs/MAP.md](docs/MAP.md)
 - Packing checklist for every trip: advice from the forecast and your own items, with check marks and a counter. More: [docs/PACKING.md](docs/PACKING.md)
 - Trip reminder: in the evening before a trip the phone shows a notification with the weather and the number of items that are not packed. More: [docs/REMINDERS.md](docs/REMINDERS.md)
+- City comparison: which saved city has better weather today, at the weekend or in 7 days. More: [docs/COMPARE.md](docs/COMPARE.md)
 - Offline assistant: a chat that answers questions about clothes, rain, weather, the best day for a walk and packing. It works without internet and without any API key. More: [docs/ASSISTANT.md](docs/ASSISTANT.md)
 
 ## Technologies
@@ -61,18 +62,18 @@ app/src/main/java/com/example/weathertripplanner/
 │   ├── local/        Room: database, DAO, entities
 │   ├── remote/       Retrofit: API, client, DTO, errors
 │   ├── mapper/       DTO -> domain -> entity
-│   ├── repository/   Weather, Trip, Outfit, Assistant, Map, Packing and Reminder repositories
+│   ├── repository/   Weather, Trip, Outfit, Assistant, Map, Packing, Reminder and Compare repositories
 │   └── settings/     temperature unit (DataStore)
 ├── domain/
 │   ├── model/        City, Weather, Trip, WorldCities, MapWeather
-│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders
+│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders, CityComparison
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
 ├── viewmodel/        ViewModels and UI states
 ├── ui/
 │   ├── navigation/   AppNavigation
 │   ├── map/          the weather map: zoom, colours, borders, markers
-│   ├── screens/      Home, CitySearch, WeatherDetails, Map, Trips, Assistant, Settings
+│   ├── screens/      Home, Compare, CitySearch, WeatherDetails, Map, Trips, Assistant, Settings
 │   ├── components/   cards, forecast row, loading, error
 │   └── theme/        colors, text styles
 ├── MainActivity.kt
