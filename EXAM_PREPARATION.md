@@ -380,7 +380,7 @@ The basic app shows weather in cities. The newer features use the same saved for
 | Feature | In simple words | Rules (participant 3) | Data (participant 2) | Screen (participant 1) |
 | --- | --- | --- | --- | --- |
 | City search | Finds any city in the world | `PredefinedCities`, `WorldCities` | `CitySearchRepository`, `GeocodingApi` | `CitySearchScreen` |
-| Trips | A city, dates and a note. Five lists and a star | `Trip`, `TripList` | `TripRepository` | `TripsScreen`, `TripDetailsScreen` |
+| Trips | A city, dates and a note. Five lists and a star. The list changes by itself when the date comes | `Trip`, `TripList`, `TripListMover` | `TripRepository` | `TripsScreen`, `TripDetailsScreen` |
 | Clothes advice | What to wear now and on a trip | `OutfitAdvisor` | `OutfitRepository` | `ClothesList` |
 | Assistant | A chat with answers from saved data | `LocalAssistant` | `AssistantRepository` | `AssistantScreen` |
 | Weather map | The whole world on one map | `WorldCities`, `MapWeather` | `MapRepository` | `MapScreen` |

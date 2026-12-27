@@ -16,7 +16,7 @@ University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (C
 - Celsius or Fahrenheit
 - Loading, empty, error and offline states
 - Light and dark theme, phone and tablet layouts, screen rotation
-- Trips in lists (Planned, Travelling, Visited, Dream, Postponed) with a star mark
+- Trips in lists (Planned, Travelling, Visited, Dream, Postponed) with a star mark. A trip moves to Travelling and Visited by itself when its date comes. More: [docs/TRIP_LISTS.md](docs/TRIP_LISTS.md)
 - What to wear today in a city, and what to pack for a trip
 - Weather map: the whole world on one map, with temperature, precipitation or wind for today and the next 6 days. Tap a city or any point to see its weather. More: [docs/MAP.md](docs/MAP.md)
 - Packing checklist for every trip: advice from the forecast and your own items, with check marks and a counter. More: [docs/PACKING.md](docs/PACKING.md)
@@ -66,7 +66,7 @@ app/src/main/java/com/example/weathertripplanner/
 │   └── settings/     temperature unit (DataStore)
 ├── domain/
 │   ├── model/        City, Weather, Trip, WorldCities, MapWeather
-│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders, CityComparison
+│   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders, CityComparison, TripListMover
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
 ├── viewmodel/        ViewModels and UI states
@@ -142,6 +142,8 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator is n
 | `PackingChecklistTest`, `PackingDaoTest`, `PackingRepositoryTest` | Rules of the packing checklist, its tables in a real Room database, own items |
 | `TripRemindersTest`, `ReminderRepositoryTest`, `SettingsRepositoryTest` | Which trips are reminded and when, data of a reminder, the switch is saved |
 | `ui/notification/TripReminderNotificationsTest` | Text of the notification, opening the trip, blocked notifications |
+| `TripListMoverTest`, `TripRepositoryTest` | When a trip changes its list, the message about it, the star mark |
+| `qa/TripListEndToEndTest` | The way of a trip from Planned to Visited with a real Room database |
 | `qa/ReminderEndToEndTest` | From a saved trip to the notification with a real Room database |
 | `qa/PackingEndToEndTest` | Check marks are kept after the app is opened again, the list is deleted together with the trip |
 | `qa/MapEndToEndTest` | The map with a real Room database: saved, reused for an hour, kept without internet, does not change the user's cities |
