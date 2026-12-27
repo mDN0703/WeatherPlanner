@@ -28,6 +28,15 @@ jobs:
       - name: Prepare Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # Robolectric tests need a 150 MB Android file. Without this step every build downloads it
+      # again, and the tests fail when the download breaks.
+      - name: Keep the Android files for tests
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Build the debug APK
         run: |
           chmod +x gradlew
