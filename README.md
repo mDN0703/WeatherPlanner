@@ -1,193 +1,196 @@
 # Weather Trip Planner
 
-An Android app that shows the weather in the cities you plan to visit. It works offline, updates the forecast every morning and is written in Kotlin with Jetpack Compose.
+Жоспарланған сапар қалаларындағы ауа райын көрсететін Android қолданбасы. Қолданба интернетсіз сақталған деректерді көрсете алады, болжамды күн сайын таңертең жаңартады және Kotlin мен Jetpack Compose технологияларымен жасалған.
 
-University final project. Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+Университеттің қорытынды жобасы. Ауа райы деректері [Open-Meteo](https://open-meteo.com/) сервисінен алынады (CC BY 4.0 лицензиясы).
 
-## Features
+## Мүмкіндіктері
 
-- List of favorite cities with the current temperature and weather
-- Search for any city in the world, add and remove cities. A ready list of cities is found without internet too
-- Current weather: temperature, "feels like", humidity, wind, precipitation
-- 7-day forecast: date, icon, weather, minimum and maximum temperature, precipitation probability, wind
-- Saved forecasts are available without internet, with an offline message and the time of the last update
-- Automatic update in the background every morning at about 07:00
-- Manual refresh: pull down or press the refresh button
-- Celsius or Fahrenheit
-- Loading, empty, error and offline states
-- Light and dark theme, phone and tablet layouts, screen rotation
-- Trips in lists (Planned, Travelling, Visited, Dream, Postponed) with a star mark. A trip moves to Travelling and Visited by itself when its date comes. More: [docs/TRIP_LISTS.md](docs/TRIP_LISTS.md)
-- What to wear today in a city, and what to pack for a trip
-- Weather map: the whole world on one map, with temperature, precipitation or wind for today and the next 6 days. Tap a city or any point to see its weather. More: [docs/MAP.md](docs/MAP.md)
-- Packing checklist for every trip: advice from the forecast and your own items, with check marks and a counter. More: [docs/PACKING.md](docs/PACKING.md)
-- Trip reminder: in the evening before a trip the phone shows a notification with the weather and the number of items that are not packed. More: [docs/REMINDERS.md](docs/REMINDERS.md)
-- City comparison: which saved city has better weather today, at the weekend or in 7 days. More: [docs/COMPARE.md](docs/COMPARE.md)
-- Offline assistant: a chat that answers questions about clothes, rain, weather, the best day for a walk and packing. It works without internet and without any API key. More: [docs/ASSISTANT.md](docs/ASSISTANT.md)
+- Таңдаулы қалалар тізімі және әр қаладағы қазіргі температура мен ауа райы.
+- Әлемнің кез келген қаласын іздеу, қосу және өшіру. Дайын қалалар тізімі интернетсіз де қолжетімді.
+- Қазіргі ауа райы: температура, сезілетін температура, ылғалдылық, жел және жауын-шашын.
+- 7 күндік болжам: күн, ауа райы белгішесі мен сипаттамасы, ең төменгі және ең жоғары температура, жауын-шашын ықтималдығы және жел.
+- Сақталған болжам интернетсіз көрсетіледі. Экран соңғы жаңарту уақытын және офлайн күйін көрсетеді.
+- Күн сайын шамамен 07:00-де фондық жаңарту.
+- Қолмен жаңарту: экранды төмен қарай сырғыту немесе жаңарту батырмасын басу.
+- Цельсий және Фаренгейт өлшем бірліктері.
+- Жүктелу, бос тізім, қате және офлайн күйлері.
+- Ашық және қараңғы тақырыптар; телефон мен планшетке бейімделген орналасу; экран бұрылғанда қолдау.
+- Сапарлар тізімдері: Жоспарланған, Сапарда, Болған, Арман және Кейінге қалдырылған. Сапар күні келгенде, тізім күйі автоматты түрде өзгереді; сапарды жұлдызшамен белгілеуге болады. Толығырақ: [docs/TRIP_LISTS.md](docs/TRIP_LISTS.md).
+- Қаладағы бүгінгі киімге және сапарға жиналатын заттарға ұсыныстар.
+- Ауа райы картасы: бүкіл әлем картасында бүгінгі және келесі 6 күндегі температура, жауын-шашын немесе жел. Қалаға не картадағы кез келген нүктеге басып, сол жердің ауа райын көруге болады. Толығырақ: [docs/MAP.md](docs/MAP.md).
+- Әр сапарға арналған заттар тізімі: болжамға негізделген ұсыныстар, жеке заттар, белгілеу батырмалары және жиналған заттар саны. Толығырақ: [docs/PACKING.md](docs/PACKING.md).
+- Сапар туралы еске салғыш: сапар алдындағы кеште ауа райы және жиналмаған заттар саны көрсетілген хабарландыру шығады. Толығырақ: [docs/REMINDERS.md](docs/REMINDERS.md).
+- Қалаларды салыстыру: сақталған қалалардың бүгінгі, демалыс күндеріндегі немесе 7 күннен кейінгі ауа райын салыстыру. Толығырақ: [docs/COMPARE.md](docs/COMPARE.md).
+- Офлайн көмекші: киім, жаңбыр, ауа райы, серуенге қолайлы күн және сапарға жиналу туралы сұрақтарға жауап беретін чат. Интернет те, API кілті де қажет емес. Толығырақ: [docs/ASSISTANT.md](docs/ASSISTANT.md).
 
-## Technologies
+## Технологиялар
 
-| Task | Library | Version |
+| Міндет | Кітапхана | Нұсқасы |
 | --- | --- | --- |
-| Language | Kotlin | 2.0.21 |
-| UI | Jetpack Compose (BOM), Material 3, Navigation Compose | 2024.12.01, 1.3.1, 2.8.5 |
-| Network | Retrofit, OkHttp, Gson | 2.11.0, 4.12.0 |
-| Database | Room | 2.6.1 |
-| Async work | Coroutines, Flow, StateFlow | 1.9.0 |
-| Background work | WorkManager | 2.10.0 |
-| Settings | DataStore Preferences | 1.1.1 |
-| Dependency injection | Manual (`AppContainer`) | – |
-| Tests | JUnit 4, MockWebServer, coroutines-test, Robolectric | 4.13.2, 4.12.0, 1.9.0, 4.14.1 |
-| Build | Android Gradle Plugin, Gradle | 8.7.3, 8.9 |
+| Бағдарламалау тілі | Kotlin | 2.0.21 |
+| Интерфейс | Jetpack Compose (BOM), Material 3, Navigation Compose | 2024.12.01, 1.3.1, 2.8.5 |
+| Желі | Retrofit, OkHttp, Gson | 2.11.0, 4.12.0 |
+| Дерекқор | Room | 2.6.1 |
+| Асинхронды жұмыс | Coroutines, Flow, StateFlow | 1.9.0 |
+| Фондық жұмыс | WorkManager | 2.10.0 |
+| Баптаулар | DataStore Preferences | 1.1.1 |
+| Тәуелділіктерді енгізу | Қолмен, AppContainer арқылы | – |
+| Тесттер | JUnit 4, MockWebServer, coroutines-test, Robolectric | 4.13.2, 4.12.0, 1.9.0, 4.14.1 |
+| Құрастыру | Android Gradle Plugin, Gradle | 8.7.3, 8.9 |
 
-Minimum Android version: 8.0 (API 26). Target: Android 15 (API 35).
+Ең төменгі Android нұсқасы: Android 8.0 (API 26). Мақсатты нұсқасы: Android 15 (API 35).
 
-## Architecture
+## Архитектура
 
-MVVM + Repository, offline-first.
+MVVM + Repository, offline-first (деректер алдымен жергілікті базадан оқылады).
 
-```
-Compose screen  ->  ViewModel  ->  WeatherRepository  ->  Retrofit (Open-Meteo)
+~~~text
+Compose экраны  ->  ViewModel  ->  WeatherRepository  ->  Retrofit (Open-Meteo)
       ^                 |                  |
       |              StateFlow             v
-      +-----------------+------ Flow ---- Room database
-```
+      +-----------------+------ Flow ---- Room дерекқоры
+~~~
 
-The screen never shows data directly from the internet. New weather is first saved in Room, and then Room tells the screen about the change. This is why saved weather works without internet.
+Экран интернеттен келген деректі тікелей көрсетпейді. Жаңа болжам алдымен Room дерекқорына сақталады, содан кейін Room өзгерісті экранға жеткізеді. Сондықтан бұрын сақталған ауа райын интернетсіз көруге болады.
 
-More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md).
+Толығырақ: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md).
 
-```
+~~~text
 app/src/main/java/com/example/weathertripplanner/
 ├── data/
-│   ├── local/        Room: database, DAO, entities
-│   ├── remote/       Retrofit: API, client, DTO, errors
-│   ├── mapper/       DTO -> domain -> entity
-│   ├── repository/   Weather, Trip, Outfit, Assistant, Map, Packing, Reminder and Compare repositories
-│   └── settings/     temperature unit (DataStore)
+│   ├── local/        Room: дерекқор, DAO, кесте нысандары
+│   ├── remote/       Retrofit: API, клиент, DTO, қателер
+│   ├── mapper/       DTO -> domain -> entity түрлендірулері
+│   ├── repository/   Weather, Trip, Outfit, Assistant, Map, Packing, Reminder және Compare репозиторийлері
+│   └── settings/     Температура өлшем бірлігі (DataStore)
 ├── domain/
 │   ├── model/        City, Weather, Trip, WorldCities, MapWeather
 │   └── logic/        OutfitAdvisor, TripAdvisor, LocalAssistant, PackingChecklist, TripReminders, CityComparison, TripListMover
 ├── di/               AppContainer
 ├── worker/           WeatherUpdateWorker, WorkManagerScheduler
-├── viewmodel/        ViewModels and UI states
+├── viewmodel/        ViewModel-дер және интерфейс күйлері
 ├── ui/
 │   ├── navigation/   AppNavigation
-│   ├── map/          the weather map: zoom, colours, borders, markers
+│   ├── map/          Ауа райы картасы: масштабтау, түстер, шекаралар, маркерлер
 │   ├── screens/      Home, Compare, CitySearch, WeatherDetails, Map, Trips, Assistant, Settings
-│   ├── components/   cards, forecast row, loading, error
-│   └── theme/        colors, text styles
+│   ├── components/   Карточкалар, болжам жолы, жүктелу және қате көріністері
+│   └── theme/        Түстер мен мәтін стильдері
 ├── MainActivity.kt
 └── WeatherTripPlannerApp.kt
-```
+~~~
 
-## How to run the project
+## Жобаны іске қосу
 
-You need Android Studio Ladybug (2024.2.1) or newer, and internet for the first build.
+Android Studio Ladybug (2024.2.1) немесе одан жаңасы қажет. Алғаш рет құрастыру үшін интернет керек.
 
-1. Unzip the project, or clone it from GitHub.
-2. Android Studio: **File > Open**, choose the `WeatherTripPlanner` folder (the one with `settings.gradle.kts`).
-3. Wait until "Gradle sync" is finished. The first time it downloads the libraries.
-4. Choose an emulator (API 26 or newer) or connect a phone with USB debugging.
-5. Press **Run** (green triangle).
+1. Жобаны архивтен шығарыңыз немесе GitHub репозиторийінен көшіріп алыңыз.
+2. Android Studio ішінен **File > Open** тармағын таңдап, settings.gradle.kts файлы орналасқан WeatherTripPlanner бумасын ашыңыз.
+3. Gradle синхрондалғанша күтіңіз. Алғашқы іске қосылғанда кітапханалар жүктеледі.
+4. API 26 немесе одан жаңарақ эмуляторды таңдаңыз немесе USB debugging қосылған телефонды жалғаңыз.
+5. **Run** (жасыл үшбұрыш) батырмасын басыңыз.
 
-Build an APK from the terminal:
+Терминалдан APK құрастыру:
 
-```bash
+~~~bash
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
-```
+~~~
 
-The file appears in `app/build/outputs/apk/debug/app-debug.apk`.
+APK мына жерде пайда болады: app/build/outputs/apk/debug/app-debug.apk.
 
-### Get the APK without Android Studio
+### Android Studio-сыз APK алу
 
-The file `.github/workflows/android.yml` builds the app on GitHub after every push.
+Әр push-тен кейін GitHub-тағы .github/workflows/android.yml файлы қолданбаны құрастырады.
 
-1. Open the repository on GitHub and go to the **Actions** tab.
-2. Open the latest "Android build".
-3. Download **WeatherTripPlanner-debug-apk** from "Artifacts". It is a zip with `app-debug.apk` inside.
+1. GitHub-та репозиторийді ашып, **Actions** бөліміне өтіңіз.
+2. Соңғы **Android build** жұмысын ашыңыз.
+3. **Artifacts** бөлімінен **WeatherTripPlanner-debug-apk** файлын жүктеңіз. Архив ішінде app-debug.apk болады.
 
-### If something does not work
+### Бірдеңе дұрыс істемесе
 
-| Problem | Solution |
+| Мәселе | Шешімі |
 | --- | --- |
-| "SDK location not found" | Open the project in Android Studio, it creates `local.properties` |
-| "Unsupported class file major version" or a Java error | **Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK**: choose version 17 or 21 |
-| "Failed to install Android SDK Platform 35" | **Tools > SDK Manager**: install Android 15 (API 35) |
-| Android Studio offers to update the Gradle plugin | It is not necessary. The versions in this project fit each other |
+| «SDK location not found» қатесі | Жобаны Android Studio-да ашыңыз. Ол local.properties файлын жасайды. |
+| «Unsupported class file major version» немесе Java қатесі | **Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK** жолынан 17 немесе 21 нұсқасын таңдаңыз. |
+| Android SDK Platform 35 орнатылмаған | **Tools > SDK Manager** ішінен Android 15 (API 35) платформасын орнатыңыз. |
+| Android Studio Gradle плагинін жаңартуды ұсынады | Жаңарту міндетті емес. Жобадағы нұсқалар өзара үйлесімді. |
 
-## Tests
+## Тесттер
 
-```bash
+~~~bash
 ./gradlew testDebugUnitTest      # Windows: gradlew.bat testDebugUnitTest
-```
+~~~
 
-Report: `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator is needed. The first run downloads Android files for Robolectric.
+Есеп: app/build/reports/tests/testDebugUnitTest/index.html. Эмулятор қажет емес. Алғашқы іске қосылғанда Robolectric үшін Android файлдары жүктеледі.
 
-| Test class | What it checks |
+| Тест класы | Нені тексереді |
 | --- | --- |
-| `WeatherRepositoryTest` | Successful answer, request parameters, server error, no connection with saved data, timeout, broken answers. Real Retrofit + MockWebServer |
-| `WeatherDaoTest` | Insert, read, update, delete, cascade, transaction. Real Room database in memory |
-| `WeatherViewModelTest` | Loading, Success, Error, Offline, retry |
-| `HomeViewModelTest` | Loading, Empty, Success, Offline, adding and removing a city |
-| `WeatherMapperTest` | DTO to domain, domain to database and back, incomplete data |
-| `WeatherConditionTest` | All weather codes |
-| `CityAndUnitTest` | Cities, search, Celsius to Fahrenheit |
-| `BackgroundUpdateTest` | Time of the next morning update, retry rules |
-| `LocalAssistantTest` | The assistant understands Kazakh, Russian and English questions, the day and the city in the question |
-| `AssistantRepositoryTest`, `AssistantViewModelTest` | The assistant uses saved cities, forecasts and trips; the chat |
-| `WorldCitiesTest`, `MapWeatherDaoTest` | Cities of the map, map tables in a real Room database |
-| `MapApiTest`, `MapRepositoryTest` | Many places in one request, batches, the one-hour cache, broken answers |
-| `MapViewModelTest`, `ui/map/MapMathTest` | Layers, days, selected place, search; zoom and colour scale |
-| `MigrationTest` | Trips survive the update from versions 2, 3, 4 and 5; the map and packing tables are created |
-| `PackingChecklistTest`, `PackingDaoTest`, `PackingRepositoryTest` | Rules of the packing checklist, its tables in a real Room database, own items |
-| `TripRemindersTest`, `ReminderRepositoryTest`, `SettingsRepositoryTest` | Which trips are reminded and when, data of a reminder, the switch is saved |
-| `ui/notification/TripReminderNotificationsTest` | Text of the notification, opening the trip, blocked notifications |
-| `TripListMoverTest`, `TripRepositoryTest` | When a trip changes its list, the message about it, the star mark |
-| `qa/TripListEndToEndTest` | The way of a trip from Planned to Visited with a real Room database |
-| `qa/ReminderEndToEndTest` | From a saved trip to the notification with a real Room database |
-| `qa/PackingEndToEndTest` | Check marks are kept after the app is opened again, the list is deleted together with the trip |
-| `qa/MapEndToEndTest` | The map with a real Room database: saved, reused for an hour, kept without internet, does not change the user's cities |
-| `qa/AssistantEndToEndTest` | The whole chain with a real Room database: every ready question from the screen is understood, answers change with the saved data |
+| WeatherRepositoryTest | Сәтті жауап, сұрау параметрлері, сервер қатесі, сақталған дерекпен интернетсіз жұмыс, таймаут және қате жауаптар. Нақты Retrofit пен MockWebServer қолданылады. |
+| WeatherDaoTest | Дерек қосу, оқу, жаңарту, өшіру, cascade және транзакция. Жадыдағы нақты Room дерекқоры. |
+| WeatherViewModelTest | Loading, Success, Error, Offline күйлері және қайталап көру. |
+| HomeViewModelTest | Loading, Empty, Success, Offline күйлері; қала қосу және өшіру. |
+| WeatherMapperTest | DTO-дан domain-ға, domain-нан дерекқорға және кері түрлендіру; толық емес деректер. |
+| WeatherConditionTest | Барлық ауа райы кодтары. |
+| CityAndUnitTest | Қалалар, іздеу, Цельсийден Фаренгейтке түрлендіру. |
+| BackgroundUpdateTest | Келесі таңғы жаңарту уақыты және қайталау ережелері. |
+| LocalAssistantTest | Көмекшінің қазақ, орыс және ағылшын тілдеріндегі сұрақтарды, күн мен қала атауын түсінуі. |
+| AssistantRepositoryTest, AssistantViewModelTest | Көмекшінің сақталған қалалар, болжамдар мен сапарларды қолдануы және чат жұмысы. |
+| WorldCitiesTest, MapWeatherDaoTest | Карта қалалары және нақты Room дерекқорындағы карта кестелері. |
+| MapApiTest, MapRepositoryTest | Бір сұрауда бірнеше орын алу, топтарға бөлу, бір сағаттық кэш және қате жауаптар. |
+| MapViewModelTest, ui/map/MapMathTest | Қабаттар, күндер, таңдалған орын, іздеу, масштабтау және түс шкаласы. |
+| MigrationTest | 2, 3, 4 және 5-нұсқалардан жаңартқанда сапарлардың сақталуы; карта мен заттар тізімі кестелерінің құрылуы. |
+| PackingChecklistTest, PackingDaoTest, PackingRepositoryTest | Заттар тізімінің ережелері, Room кестелері және қолданушы қосқан заттар. |
+| TripRemindersTest, ReminderRepositoryTest, SettingsRepositoryTest | Еске салынатын сапарлар мен уақыт, хабарландыру деректері және баптаудың сақталуы. |
+| ui/notification/TripReminderNotificationsTest | Хабарландыру мәтіні, сапарды ашу және хабарландыруға тыйым салынған жағдай. |
+| TripListMoverTest, TripRepositoryTest | Сапарды тізімдер арасында ауыстыру, хабарлама және жұлдызша белгісі. |
+| qa/TripListEndToEndTest | Сапардың Жоспарланған күйінен Болған күйіне дейінгі жолы; нақты Room дерекқоры. |
+| qa/ReminderEndToEndTest | Сақталған сапардан Room дерекқорын қолданатын хабарландыруға дейінгі толық тізбек. |
+| qa/PackingEndToEndTest | Қолданба қайта ашылғанда белгілердің сақталуы және сапар өшірілгенде тізімнің де өшуі. |
+| qa/MapEndToEndTest | Нақты Room дерекқорындағы карта, бір сағаттық кэш, интернетсіз сақтау және қолданушы қалаларының өзгермеуі. |
+| qa/AssistantEndToEndTest | Room дерекқорынан экранға дейінгі көмекші тізбегі және сақталған деректер өзгергенде жауаптардың өзгеруі. |
 
-### Test results of the team
+2026-12-27 күні дайындалған материалдар [submission/](submission/) бумасында: PDF есеп, debug APK және тесттердің толық HTML есебі. Ұшақ режиміндегі қолмен тексеру мен жад профайлерінің скриншоттарын нақты құрылғыда немесе эмуляторда түсіру қажет.
 
-Run the tests and fill in this table. Do not write results that you did not see.
+### Команданың тест нәтижелері
 
-| Date | Who ran the tests | Device or computer | Passed / failed |
+Төмендегі кестеге тек нақты орындалған тексеру нәтижелерін жазыңыз.
+
+| Күні | Тесті кім іске қосты | Құрылғы немесе компьютер | Өтті / өтпеді |
 | --- | --- | --- | --- |
-| ______ | ______ | ______ | ______ |
+| 2026-12-27 | OpenAI Codex (команданың сұрауы бойынша жергілікті іске қосылды) | Windows, Java 17, Android SDK; Gradle testDebugUnitTest assembleDebug | 243 тест өтті, 0 қате, 0 өткізіліп кеткен; debug APK жиналды |
 
-## Background update: important
+## Фондық жаңарту туралы маңызды ақпарат
 
-The app asks WorkManager to start the update at about 07:00 every day. **The exact time is not guaranteed.** Android decides when background work really starts:
+Қолданба WorkManager-ге ауа райын күн сайын шамамен 07:00-де жаңартуды тапсырады. **Нақты уақытқа кепілдік берілмейді.** Фондық тапсырманың орындалу уақытын Android басқарады:
 
-- The work waits until the phone is online.
-- When the phone sleeps (Doze mode) or saves battery, Android collects background jobs and runs them together later.
-- The shortest possible period of periodic work is 15 minutes. Our period is 24 hours.
-- Some phone makers stop background work of apps that are not used often.
-- After "Force stop" in the Android settings, nothing runs until the user opens the app again.
+- Телефон интернетке қосылғанша тапсырма күте тұрады.
+- Телефон ұйқы режимінде болғанда немесе қуатты үнемдегенде, Android фондық тапсырмаларды жинақтап, кейінірек орындайды.
+- Қайталанатын фондық жұмыстың ең қысқа аралығы — 15 минут. Бұл жобада аралық 24 сағат.
+- Кейбір телефон өндірушілері сирек қолданылатын қосымшалардың фондық жұмысын тоқтатуы мүмкін.
+- Қосымшаны Android баптауларынан **Force stop** арқылы тоқтатқаннан кейін, ол қайта ашылғанша фондық жұмыс орындалмайды.
 
-To see the worker without waiting for the morning, open **Settings > Update now** in the app. It starts the same `WeatherUpdateWorker`.
+Таңды күтпей worker жұмысын тексеру үшін қолданбадағы **Settings > Update now** тармағын ашыңыз. Ол сол WeatherUpdateWorker қызметін іске қосады.
 
-## Team
+## Команда
 
-There are four people in the team. From day 5 the fourth role (Architecture / QA) has its own participant.
+Командада төрт қатысушы бар. Жобаның бесінші күнінен бастап Architecture / QA рөліне төртінші қатысушы қосылған.
 
-| Participant | Role | Responsible for |
+| Қатысушы | Рөлі | Жауапты бөліктер |
 | --- | --- | --- |
-| 1. aswlit | UI and screen states | Compose screens, navigation, ViewModel, StateFlow. `ui/`, `res/`, `viewmodel/`, `MainActivity.kt` |
-| 2. Bonaastu | Network and background work | Retrofit, DTO, API errors, repository, WorkManager. `data/remote/`, `data/mapper/`, `data/repository/`, `worker/`, `di/` |
-| 3. mDN0703 | Database and logic | Room, DAO, DataStore, domain models, migrations, automatic build. `data/local/`, `data/settings/`, `domain/`, `app/schemas/`, `.github/` |
-| 4. pkkamina | Architecture / QA | End-to-end tests, documentation. `app/src/test/.../qa/`, `docs/`, `README.md` |
+| 1. aswlit | Интерфейс және экран күйлері | Compose экрандары, навигация, ViewModel, StateFlow. ui/, res/, viewmodel/, MainActivity.kt |
+| 2. Bonaastu | Желі және фондық жұмыс | Retrofit, DTO, API қателері, репозиторий, WorkManager. data/remote/, data/mapper/, data/repository/, worker/, di/ |
+| 3. mDN0703 | Дерекқор және логика | Room, DAO, DataStore, domain модельдері, миграциялар, автоматты құрастыру. data/local/, data/settings/, domain/, app/schemas/, .github/ |
+| 4. pkkamina | Архитектура / QA | Толық тізбекті тесттер мен құжаттама. app/src/test/.../qa/, docs/, README.md |
 
-## Use of AI tools
+## ИИ құралдарын қолдану
 
-| Question | Answer |
+| Сұрақ | Жауап |
 | --- | --- |
-| Which AI tool was used? | Claude (Anthropic). Other tools: ____________ |
-| What did it help with? | It generated the first version of the whole project from the assignment text: Kotlin code, Gradle files, icons, tests, README and EXAM_PREPARATION.md |
-| Which parts did the students review? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
-| Which parts did the students change, and why? | Participant 1: ____________ <br> Participant 2: ____________ <br> Participant 3: ____________ <br> Participant 4: ____________ |
-| How did the students check that the code works? | ____________ |
+| Қандай ИИ құралы қолданылды? | Алғашқы жоба нұсқасын Claude (Anthropic) жасаған. 2026-12-27 күні OpenAI Codex Gradle тесттері мен APK құрастыруын жергілікті іске қосуға және жоба есебін дайындауға қолданылды. |
+| ИИ неге көмектесті? | Claude бастапқы жобаны тапсырма мәтінінен құрастырды: Kotlin коды, Gradle файлдары, белгішелер, тесттер, README және EXAM_PREPARATION.md. |
+| Студенттер қай бөліктерді тексерді? | Берілген жоба ішінде ИИ жасаған кодты әр қатысушының жеке тексергені тіркелмеген. Соңғы тапсыру алдында әр қатысушы өзі тексерген файлдарды нақтылап, осы декларацияға енгізуі керек. |
+| Студенттер қандай бөліктерді өзгертті және не үшін? | Git тарихында рөлдерге сәйкес өзгерістер бар: 1-қатысушы Compose экрандары мен UI күйлерін; 2-қатысушы API, репозиторий және фондық жұмысты; 3-қатысушы Room кестелері мен domain логикасын; 4-қатысушы QA тесттері мен құжаттаманы өзгертті. Әр қатысушы өз өзгерістерін және себептерін тапсыру алдында растауы керек. |
+| Кодтың жұмысын қалай тексерді? | 2026-12-27 күні OpenAI Codex Windows жүйесінде Java 17 арқылы gradlew.bat testDebugUnitTest assembleDebug командасын іске қосты: 243 тест өтті, 0 тест құлады, 0 тест өткізіліп кетті; debug APK құрылды. Офлайн режим мен жад профайлері бойынша қолмен тексеру бұл жоба көшірмесінде дәлелденбеген. |
 
-The students are responsible for this code. Every participant must understand their part and be able to explain it without help.
+Бұл код үшін студенттер жауап береді. Әр қатысушы өз бөлігін түсініп, көмексіз түсіндіре алуы керек.
+
