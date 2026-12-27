@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weathertripplanner.data.repository.TripRepository
 import com.example.weathertripplanner.domain.logic.TripAdvisor
+import com.example.weathertripplanner.domain.logic.TripMove
 import com.example.weathertripplanner.domain.model.DailyForecast
 import com.example.weathertripplanner.domain.model.Trip
 import com.example.weathertripplanner.domain.model.TripList
@@ -73,6 +74,11 @@ class TripsViewModel(
 
     val uiState: StateFlow<TripsUiState> = combine(openedTab, counts, ::createTripsState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), TripsUiState.Loading)
+
+    /** Күні келіп, өздігінен басқа тізімге ауысқан сапарлар. */
+    val movedTrips: StateFlow<List<TripMove>> = tripRepository.movedTrips
+
+    fun dismissMovedTrips() = tripRepository.dismissMovedTrips()
 
     fun selectTab(tab: TripsTab) {
         selectedTab.value = tab

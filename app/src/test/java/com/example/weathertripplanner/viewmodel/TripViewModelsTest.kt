@@ -131,6 +131,26 @@ class TripViewModelsTest {
     private fun TripsViewModel.success() = uiState.value as TripsUiState.Success
 
     @Test
+    fun `trip that started today is in the travelling tab with a message`() = runTest {
+        weatherRepository.addCity(almaty)
+        val started = addTrip("2026-01-10", "2026-01-12")
+        val viewModel = openTrips()
+
+        tripRepository.moveTripsByDate(LocalDate.now(today))
+        advanceUntilIdle()
+
+        assertTrue(viewModel.success().trips.isEmpty())
+        val move = viewModel.movedTrips.value.single()
+        viewModel.selectTab(TripsTab.of(move.to))
+        advanceUntilIdle()
+        assertEquals(TripsTab.TRAVELLING, viewModel.success().selectedTab)
+        assertEquals(started, viewModel.success().trips.single().trip.id)
+
+        viewModel.dismissMovedTrips()
+        assertTrue(viewModel.movedTrips.value.isEmpty())
+    }
+
+    @Test
     fun `selected tab shows only its own trips`() = runTest {
         weatherRepository.addCity(almaty)
         val planned = addTrip("2026-01-12", "2026-01-13")

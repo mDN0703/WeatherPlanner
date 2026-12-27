@@ -13,11 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.weathertripplanner.R
+import com.example.weathertripplanner.domain.logic.TripMove
 import com.example.weathertripplanner.domain.model.TripList
 import com.example.weathertripplanner.ui.components.BarIconButton
 import com.example.weathertripplanner.ui.components.LargeTitleScaffold
 import com.example.weathertripplanner.ui.components.LoadingView
 import com.example.weathertripplanner.ui.components.MessageView
+import com.example.weathertripplanner.ui.components.MovedTripsNotice
 import com.example.weathertripplanner.ui.components.TripCard
 import com.example.weathertripplanner.ui.components.TripTabs
 import com.example.weathertripplanner.ui.format.emptyMessageRes
@@ -30,9 +32,11 @@ import com.example.weathertripplanner.viewmodel.TripsUiState
 @Composable
 fun TripsScreen(
     uiState: TripsUiState,
+    movedTrips: List<TripMove>,
     onTripClick: (tripId: Long) -> Unit,
     onAddTripClick: () -> Unit,
     onTabSelect: (TripsTab) -> Unit,
+    onMovedTripsDismiss: () -> Unit,
     onMoveTrip: (tripId: Long, list: TripList) -> Unit,
     onFavoriteChange: (tripId: Long, isFavorite: Boolean) -> Unit,
 ) {
@@ -71,6 +75,14 @@ fun TripsScreen(
                     counts = uiState.counts,
                     onSelect = onTabSelect,
                 )
+                if (movedTrips.isNotEmpty()) {
+                    MovedTripsNotice(
+                        moves = movedTrips,
+                        onOpenList = { list -> onTabSelect(TripsTab.of(list)) },
+                        onDismiss = onMovedTripsDismiss,
+                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                    )
+                }
                 if (uiState.trips.isEmpty()) {
                     EmptyTab(tab = uiState.selectedTab, onAddTripClick = onAddTripClick)
                 } else {

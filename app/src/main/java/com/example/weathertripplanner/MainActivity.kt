@@ -22,11 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import com.example.weathertripplanner.ui.earth.LocalEarthMap
 import com.example.weathertripplanner.ui.format.KAZAKH
 import com.example.weathertripplanner.ui.navigation.AppNavigation
 import com.example.weathertripplanner.ui.notification.reminderTripId
 import com.example.weathertripplanner.ui.theme.WeatherTripPlannerTheme
+import kotlinx.coroutines.launch
 
 /** Қолданбаның жалғыз Activity-і. Барлық экран – оның ішіндегі Compose функциялары. */
 class MainActivity : ComponentActivity() {
@@ -76,6 +78,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Қолданба экранға шыққан сайын күні келген сапарларды тізімдер арасында ауыстырады.
+     * onCreate жеткіліксіз: қолданба түні бойы ашық тұрып, таңертең қайта көрсетілуі мүмкін.
+     */
+    override fun onStart() {
+        super.onStart()
+        val container = (application as WeatherTripPlannerApp).container
+        lifecycleScope.launch { container.tripRepository.moveTripsByDate() }
     }
 
     /** Қолданба ашық тұрғанда хабарландыру басылды. */

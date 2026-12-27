@@ -12,5 +12,9 @@ enum class TripsTab(
     VISITED(TripList.VISITED),
     DREAM(TripList.DREAM),
     POSTPONED(TripList.POSTPONED),
-    FAVORITES(null),
+    FAVORITES(null);
+
+    companion object {
+        fun of(list: TripList): TripsTab = entries.first { it.list == list }
+    }
 }

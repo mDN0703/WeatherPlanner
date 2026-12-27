@@ -174,12 +174,15 @@ private fun AppNavHost(
         composable(Routes.TRIPS) {
             val viewModel: TripsViewModel = viewModel(factory = AppViewModelFactory)
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val movedTrips by viewModel.movedTrips.collectAsStateWithLifecycle()
 
             TripsScreen(
                 uiState = uiState,
+                movedTrips = movedTrips,
                 onTripClick = { tripId -> navController.open(Routes.trip(tripId)) },
                 onAddTripClick = { navController.open(Routes.newTrip()) },
                 onTabSelect = viewModel::selectTab,
+                onMovedTripsDismiss = viewModel::dismissMovedTrips,
                 onMoveTrip = viewModel::moveTrip,
                 onFavoriteChange = viewModel::setFavorite,
             )

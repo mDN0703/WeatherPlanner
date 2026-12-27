@@ -134,6 +134,9 @@
   <string name="trip_list_favorites">Таңдаулы</string>
   <string name="trip_tab_count">%1$s %2$d</string>
   <string name="trip_move">Жылжыту…</string>
+  <string name="trip_moved_to">«%1$s» тізіміне ауысты</string>
+  <string name="trip_moved_more">Тағы %1$d сапар ауысты</string>
+  <string name="trip_moved_close">Хабарламаны жабу</string>
   <string name="trip_suggest_visited">Барып келдім-ге жылжыту?</string>
   <string name="trip_suggest_visited_action">Жылжыту</string>
   <string name="trip_favorite_add">Таңдаулыға қосу</string>
@@ -141,9 +144,9 @@
   <string name="trips_planned_empty_title">Жоспарда сапар жоқ</string>
   <string name="trips_planned_empty_message">Жаңа сапар қоссаңыз, ол осы жерде пайда болады.</string>
   <string name="trips_travelling_empty_title">Қазір сапарда емессіз</string>
-  <string name="trips_travelling_empty_message">Жолға шыққанда сапарды осы тізімге жылжытыңыз.</string>
+  <string name="trips_travelling_empty_message">Сапар басталған күні ол осы тізімге өзі ауысады.</string>
   <string name="trips_visited_empty_title">Барып келген сапар жоқ</string>
-  <string name="trips_visited_empty_message">Сапардан оралған соң, оны осы тізімге жылжытыңыз.</string>
+  <string name="trips_visited_empty_message">Сапар аяқталған соң, ол осы тізімге өзі ауысады.</string>
   <string name="trips_dream_empty_title">Арман тізімі бос</string>
   <string name="trips_dream_empty_message">Бір күні барғыңыз келетін сапарларды осында жинаңыз.</string>
   <string name="trips_postponed_empty_title">Кейінге қалдырылған сапар жоқ</string>
