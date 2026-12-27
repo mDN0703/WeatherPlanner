@@ -3,14 +3,21 @@ package com.example.weathertripplanner.data.repository
 import com.example.weathertripplanner.data.local.TripDao
 import com.example.weathertripplanner.data.local.TripEntity
 import com.example.weathertripplanner.data.mapper.toTrip
+import com.example.weathertripplanner.domain.logic.TripListMover
+import com.example.weathertripplanner.domain.logic.TripMove
 import com.example.weathertripplanner.domain.model.Trip
 import com.example.weathertripplanner.domain.model.TripList
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 /** Сапарларды сақтайды. Сапарлар тек телефонда тұрады, сондықтан интернет керек емес. */
@@ -18,6 +25,11 @@ class TripRepository(
     private val dao: TripDao,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+
+    private val _movedTrips = MutableStateFlow<List<TripMove>>(emptyList())
+
+    /** Қолданба өзі ауыстырған сапарлар. Пайдаланушы хабарламаны жапқанша осында тұрады. */
+    val movedTrips: StateFlow<List<TripMove>> = _movedTrips.asStateFlow()
 
     fun observeTrips(): Flow<List<Trip>> =
         dao.observeTrips()
@@ -73,6 +85,29 @@ class TripRepository(
     /** Сапарды басқа тізімге жылжытады. «Таңдаулы» белгісі өзгермейді. */
     suspend fun moveTrip(id: Long, list: TripList) = withContext(ioDispatcher) {
         dao.updateList(id, list)
+        forgetMove(id)
+    }
+
+    /**
+     * Басталған сапарды «Сапардамын», аяқталғанын «Барып келдім» тізіміне ауыстырады.
+     * Қайта шақыруға болады: ауысып қойған сапар екінші рет ауыспайды.
+     */
+    suspend fun moveTripsByDate(today: LocalDate = LocalDate.now()) = withContext(ioDispatcher) {
+        val moves = TripListMover.moves(dao.observeTrips().first().map { it.toTrip() }, today)
+        moves.forEach { dao.updateList(it.tripId, it.to) }
+
+        val movedIds = moves.map { it.tripId }.toSet()
+        _movedTrips.update { old -> old.filterNot { it.tripId in movedIds } + moves }
+    }
+
+    /** Пайдаланушы хабарламаны көрді. */
+    fun dismissMovedTrips() {
+        _movedTrips.value = emptyList()
+    }
+
+    /** Сапарды пайдаланушы өзі өзгертті, сондықтан ол туралы хабарлама ескірді. */
+    private fun forgetMove(tripId: Long) {
+        _movedTrips.update { moves -> moves.filterNot { it.tripId == tripId } }
     }
 
     suspend fun setFavorite(id: Long, value: Boolean) = withContext(ioDispatcher) {
@@ -81,5 +116,6 @@ class TripRepository(
 
     suspend fun removeTrip(tripId: Long) = withContext(ioDispatcher) {
         dao.deleteTrip(tripId)
+        forgetMove(tripId)
     }
 }

@@ -93,4 +93,50 @@ class TripRepositoryTest {
         assertEquals(1, counts[TripList.POSTPONED])
         assertEquals(0, counts[TripList.DREAM])
     }
+
+    @Test
+    fun `trips move by date and the user is told about it`() = runTest {
+        val repository = createRepository()
+        val finished = repository.addTrip("2026-04-01")
+        val current = repository.addTrip("2026-05-01")
+        val future = repository.addTrip("2026-06-01")
+
+        repository.moveTripsByDate(LocalDate.parse("2026-05-02"))
+
+        val lists = repository.observeTrips().first().associate { it.id to it.list }
+        assertEquals(TripList.VISITED, lists[finished])
+        assertEquals(TripList.TRAVELLING, lists[current])
+        assertEquals(TripList.PLANNED, lists[future])
+        assertEquals(listOf(finished, current), repository.movedTrips.value.map { it.tripId })
+    }
+
+    @Test
+    fun `second check keeps the message until it is dismissed`() = runTest {
+        val repository = createRepository()
+        repository.addTrip("2026-05-01")
+        repository.moveTripsByDate(LocalDate.parse("2026-05-01"))
+
+        repository.moveTripsByDate(LocalDate.parse("2026-05-01"))
+        assertEquals(TripList.TRAVELLING, repository.movedTrips.value.single().to)
+
+        // Сапар аяқталды: ескі хабарлама жаңасына ауысады.
+        repository.moveTripsByDate(LocalDate.parse("2026-05-09"))
+        assertEquals(TripList.VISITED, repository.movedTrips.value.single().to)
+
+        repository.dismissMovedTrips()
+        assertTrue(repository.movedTrips.value.isEmpty())
+    }
+
+    @Test
+    fun `message disappears when the user moves or deletes the trip`() = runTest {
+        val repository = createRepository()
+        val moved = repository.addTrip("2026-05-01")
+        val deleted = repository.addTrip("2026-05-01")
+        repository.moveTripsByDate(LocalDate.parse("2026-05-01"))
+
+        repository.moveTrip(moved, TripList.POSTPONED)
+        repository.removeTrip(deleted)
+
+        assertTrue(repository.movedTrips.value.isEmpty())
+    }
 }
