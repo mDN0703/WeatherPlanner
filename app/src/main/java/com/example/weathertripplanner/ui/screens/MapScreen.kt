@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -120,57 +121,174 @@ fun MapScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        Column(
+        // Панельдер орынды өзара бөліседі, сондықтан ешқашан бірін-бірі жаппайды.
+        BoxWithConstraints(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .widthIn(max = MAX_CONTENT_WIDTH),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars),
         ) {
-            MapPanel {
-                SearchField(
-                    query = query,
-                    onQueryChange = actions.onQueryChange,
-                    placeholder = stringResource(R.string.map_search_hint),
+            val isShort = maxHeight < SHORT_SCREEN_HEIGHT
+            val buttons: @Composable (Modifier) -> Unit = { buttonsModifier ->
+                MapButtons(
+                    isLoading = uiState.isLoading,
+                    // Биіктігі аз тік экранда батырмалар бір қатарға тұрады.
+                    inRow = isShort && maxWidth <= maxHeight,
+                    onZoomIn = { scope.launch { mapState.zoomBy(1.8f) } },
+                    onZoomOut = { scope.launch { mapState.zoomBy(1 / 1.8f) } },
+                    onRefresh = actions.onRefresh,
+                    modifier = buttonsModifier,
                 )
             }
-            if (query.isNotBlank()) {
-                SearchResults(searchState, showCity)
+            val controls = MapControls(uiState, query, searchState, temperatureUnit, actions, showCity)
+            if (isShort && maxWidth > maxHeight) {
+                WideControls(controls, buttons)
             } else {
-                MapPanel {
-                    SegmentedControl(
-                        options = MapLayer.entries,
-                        selected = uiState.layer,
-                        label = { stringResource(it.labelRes) },
-                        onSelect = actions.onLayerSelect,
-                    )
-                }
+                TallControls(controls, isShort, buttons)
             }
         }
+    }
+}
 
+/** Осыдан аласа экранда (мысалы, бұрылған телефонда) панельдер ықшам орналасады. */
+private val SHORT_SCREEN_HEIGHT = 500.dp
+
+/** Картаның үстіндегі панельдерге керек деректер. */
+private class MapControls(
+    val uiState: MapUiState,
+    val query: String,
+    val searchState: SearchState,
+    val unit: TemperatureUnit,
+    val actions: MapActions,
+    val showCity: (City) -> Unit,
+)
+
+/** Тік экран: іздеу жоғарыда, қалғаны төменде. Орын жетпесе, төменгі бөлік айналдырылады. */
+@Composable
+private fun TallControls(
+    controls: MapControls,
+    isShort: Boolean,
+    buttons: @Composable (Modifier) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SearchAndLayers(
+            controls = controls,
+            modifier = Modifier
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .widthIn(max = MAX_CONTENT_WIDTH),
+        )
         Column(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(12.dp)
+                .weight(1f)
+                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
                 .widthIn(max = MAX_CONTENT_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+        ) {
+            buttons(Modifier.align(Alignment.End))
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PlaceInfo(controls, showIcon = !isShort)
+                DaysAndLegend(
+                    uiState = controls.uiState,
+                    unit = controls.unit,
+                    onDaySelect = controls.actions.onDaySelect,
+                    showSources = !isShort,
+                )
+            }
+        }
+    }
+}
+
+/** Бұрылған телефон: сол жақта іздеу мен күндер, оң жақта ауа райы мен батырмалар. */
+@Composable
+private fun WideControls(controls: MapControls, buttons: @Composable (Modifier) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(0.46f)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            MapButtons(
-                isLoading = uiState.isLoading,
-                onZoomIn = { scope.launch { mapState.zoomBy(1.8f) } },
-                onZoomOut = { scope.launch { mapState.zoomBy(1 / 1.8f) } },
-                onRefresh = actions.onRefresh,
-                modifier = Modifier.align(Alignment.End),
-            )
-            if (uiState.error != null) MapOfflineBanner(uiState)
-            if (uiState.selected != null) {
-                PlaceCard(uiState.selected, uiState.daysFromToday, temperatureUnit, actions)
-            } else {
-                Extremes(uiState, temperatureUnit, showCity)
+            SearchAndLayers(controls)
+            if (controls.query.isBlank()) {
+                DaysAndLegend(
+                    uiState = controls.uiState,
+                    unit = controls.unit,
+                    onDaySelect = controls.actions.onDaySelect,
+                    showSources = false,
+                )
             }
-            DaysAndLegend(uiState, temperatureUnit, actions.onDaySelect)
         }
+        Column(
+            modifier = Modifier
+                .weight(0.54f)
+                .align(Alignment.Bottom)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PlaceInfo(controls, showIcon = false, extremesInColumn = true)
+        }
+        buttons(Modifier.align(Alignment.Bottom))
+    }
+}
+
+/** Қала іздеу және карта қабатын таңдау. */
+@Composable
+private fun SearchAndLayers(controls: MapControls, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MapPanel {
+            SearchField(
+                query = controls.query,
+                onQueryChange = controls.actions.onQueryChange,
+                placeholder = stringResource(R.string.map_search_hint),
+            )
+        }
+        if (controls.query.isNotBlank()) {
+            SearchResults(controls.searchState, controls.showCity)
+        } else {
+            MapPanel {
+                SegmentedControl(
+                    options = MapLayer.entries,
+                    selected = controls.uiState.layer,
+                    label = { stringResource(it.labelRes) },
+                    onSelect = controls.actions.onLayerSelect,
+                )
+            }
+        }
+    }
+}
+
+/** Таңдалған жер, ал ол жоқ болса – ең жылы және ең суық қала. */
+@Composable
+private fun PlaceInfo(
+    controls: MapControls,
+    showIcon: Boolean,
+    extremesInColumn: Boolean = false,
+) {
+    val uiState = controls.uiState
+    if (uiState.error != null) MapOfflineBanner(uiState)
+    if (uiState.selected != null) {
+        PlaceCard(
+            place = uiState.selected,
+            daysFromToday = uiState.daysFromToday,
+            unit = controls.unit,
+            actions = controls.actions,
+            // Тар орында қала атауы иконкадан маңызды, ал ауа райы астында сөзбен жазылған.
+            showIcon = showIcon,
+        )
+    } else {
+        Extremes(uiState, controls.unit, controls.showCity, inColumn = extremesInColumn)
     }
 }
 
@@ -239,26 +357,38 @@ private fun SearchResults(searchState: SearchState, onCityClick: (City) -> Unit)
 @Composable
 private fun MapButtons(
     isLoading: Boolean,
+    inRow: Boolean,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val spacing = Arrangement.spacedBy(8.dp)
+    val content: @Composable () -> Unit = {
         MapButton(R.drawable.ic_add, stringResource(R.string.map_zoom_in), onZoomIn)
         MapButton(R.drawable.ic_minus, stringResource(R.string.map_zoom_out), onZoomOut)
-        if (isLoading) {
-            Surface(shape = CircleShape, color = Panel.copy(alpha = 0.94f)) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .size(24.dp),
-                    strokeWidth = 2.dp,
-                )
-            }
-        } else {
-            MapButton(R.drawable.ic_refresh, stringResource(R.string.action_refresh), onRefresh)
+        RefreshButton(isLoading, onRefresh)
+    }
+    if (inRow) {
+        Row(modifier = modifier, horizontalArrangement = spacing) { content() }
+    } else {
+        Column(modifier = modifier, verticalArrangement = spacing) { content() }
+    }
+}
+
+@Composable
+private fun RefreshButton(isLoading: Boolean, onRefresh: () -> Unit) {
+    if (isLoading) {
+        Surface(shape = CircleShape, color = Panel.copy(alpha = 0.94f)) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .size(24.dp),
+                strokeWidth = 2.dp,
+            )
         }
+    } else {
+        MapButton(R.drawable.ic_refresh, stringResource(R.string.action_refresh), onRefresh)
     }
 }
 
@@ -296,9 +426,15 @@ private fun Extremes(
     uiState: MapUiState,
     unit: TemperatureUnit,
     onCityClick: (City) -> Unit,
+    inColumn: Boolean,
 ) {
     val warmest = uiState.warmest ?: return
     val coldest = uiState.coldest ?: return
+    if (inColumn) {
+        ExtremeCard(R.string.map_warmest, warmest, unit, onCityClick)
+        ExtremeCard(R.string.map_coldest, coldest, unit, onCityClick)
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ExtremeCard(R.string.map_warmest, warmest, unit, onCityClick, Modifier.weight(1f))
         ExtremeCard(R.string.map_coldest, coldest, unit, onCityClick, Modifier.weight(1f))
@@ -352,6 +488,7 @@ private fun PlaceCard(
     daysFromToday: Int,
     unit: TemperatureUnit,
     actions: MapActions,
+    showIcon: Boolean,
 ) {
     MapPanel {
         Row(
@@ -374,7 +511,7 @@ private fun PlaceCard(
             }
             val reading = place.reading
             if (reading != null) {
-                WeatherIcon(condition = reading.condition, size = 44.dp)
+                if (showIcon) WeatherIcon(condition = reading.condition, size = 44.dp)
                 Text(
                     text = formatTemperature(reading.temperatureC, unit),
                     style = MaterialTheme.typography.displaySmall,
@@ -460,6 +597,7 @@ private fun DaysAndLegend(
     uiState: MapUiState,
     unit: TemperatureUnit,
     onDaySelect: (daysFromToday: Int) -> Unit,
+    showSources: Boolean,
 ) {
     MapPanel {
         Row(
@@ -477,12 +615,14 @@ private fun DaysAndLegend(
             }
         }
         Legend(uiState.layer, unit)
-        Text(
-            text = stringResource(R.string.map_sources),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
-        )
+        if (showSources) {
+            Text(
+                text = stringResource(R.string.map_sources),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+            )
+        }
     }
 }
 

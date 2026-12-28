@@ -5,11 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +83,23 @@ fun AssistantScreen(
     onSend: (text: String) -> Unit,
     onClearChat: () -> Unit,
 ) {
+    // Жазылып жатқан сұрақ осында сақталады: телефонды бұрғанда ол жоғалмайды.
+    var question by rememberSaveable { mutableStateOf("") }
+    val chips: @Composable () -> Unit = {
+        CityChips(uiState.cities, uiState.selectedCityId, onCitySelect)
+    }
+    val suggestions: @Composable () -> Unit = {
+        Suggestions(enabled = !uiState.isThinking, onClick = onSend)
+    }
+    val questionField: @Composable () -> Unit = {
+        QuestionField(
+            text = question,
+            onTextChange = { question = it },
+            isThinking = uiState.isThinking,
+            onSend = onSend,
+            modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH),
+        )
+    }
     SpaceScaffold(
         topBar = {
             InlineTopBar(
@@ -97,31 +117,57 @@ fun AssistantScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .consumeWindowInsets(innerPadding),
         ) {
-            CityChips(uiState.cities, uiState.selectedCityId, onCitySelect)
-            Messages(
-                uiState = uiState,
-                temperatureUnit = temperatureUnit,
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(max = MAX_CONTENT_WIDTH),
-            )
-            Suggestions(enabled = !uiState.isThinking, onClick = onSend)
-            QuestionField(
-                isThinking = uiState.isThinking,
-                onSend = onSend,
-                modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH),
-            )
+            // Өлшем пернетақтасыз алынады, сондықтан ол ашылғанда орналасу ауыспайды.
+            if (maxWidth > maxHeight && maxHeight < SHORT_CHAT_HEIGHT) {
+                // Бұрылған телефон: чат сол жақта, сұрақ қою оң жақта.
+                Row(modifier = Modifier.fillMaxSize().imePadding()) {
+                    Messages(
+                        uiState = uiState,
+                        temperatureUnit = temperatureUnit,
+                        showGreetingIcon = false,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            chips()
+                            suggestions()
+                        }
+                        questionField()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().imePadding(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    chips()
+                    Messages(
+                        uiState = uiState,
+                        temperatureUnit = temperatureUnit,
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(max = MAX_CONTENT_WIDTH),
+                    )
+                    suggestions()
+                    questionField()
+                }
+            }
         }
     }
 }
+
+/** Осыдан аласа экранда чат пен сұрақ өрісі қатар тұрады. */
+private val SHORT_CHAT_HEIGHT = 400.dp
 
 /** Көмекші интернетсіз жұмыс істейтінін еске салады. */
 @Composable
@@ -172,9 +218,10 @@ private fun Messages(
     uiState: AssistantUiState,
     temperatureUnit: TemperatureUnit,
     modifier: Modifier = Modifier,
+    showGreetingIcon: Boolean = true,
 ) {
     if (uiState.messages.isEmpty()) {
-        Greeting(modifier)
+        Greeting(showGreetingIcon, modifier)
         return
     }
     val listState = rememberLazyListState()
@@ -201,18 +248,22 @@ private fun Messages(
 }
 
 @Composable
-private fun Greeting(modifier: Modifier = Modifier) {
+private fun Greeting(showIcon: Boolean, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(horizontal = 32.dp),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_tab_assistant),
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        if (showIcon) {
+            Icon(
+                painter = painterResource(R.drawable.ic_tab_assistant),
+                contentDescription = null,
+                modifier = Modifier.size(56.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
         CenteredText(
             text = stringResource(R.string.assistant_greeting_title),
             isTitle = true,
@@ -446,23 +497,24 @@ private fun Suggestions(enabled: Boolean, onClick: (String) -> Unit) {
 
 @Composable
 private fun QuestionField(
+    text: String,
+    onTextChange: (String) -> Unit,
     isThinking: Boolean,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var text by rememberSaveable { mutableStateOf("") }
     val canSend = text.isNotBlank() && !isThinking
     val send = {
         if (canSend) {
             onSend(text)
-            text = ""
+            onTextChange("")
         }
     }
     val colors = MaterialTheme.colorScheme
 
     BasicTextField(
         value = text,
-        onValueChange = { text = it },
+        onValueChange = onTextChange,
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 10.dp),
